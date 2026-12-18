@@ -38,22 +38,22 @@ export default function Home() {
           <p>An integrated ecosystem that opens up more ways to grow, trade, invest and create lasting value.</p>
         </SectionTitle></Reveal>
         <div className="ecosystem-grid">
-          {ecosystem.map(({ title, icon: Icon, planned }) => <div className="ecosystem-item" key={title}>
+          {ecosystem.map(({ title, icon: Icon, planned }, index) => <Reveal className="ecosystem-item" key={title} delay={index * 0.045}>
             <Icon size={34} strokeWidth={1.55} aria-hidden="true" />
             <h3>{title}</h3>{planned && <span className="future-label">Future focus</span>}
-          </div>)}
+          </Reveal>)}
         </div>
       </div>
     </section>
     <section className="section section--compact container">
-      <Banner title={<>Connecting ambition<br className="desktop-only" /> with opportunity.</>} image={photos.executive}
+      <Reveal><Banner title={<>Connecting ambition<br className="desktop-only" /> with opportunity.</>} image={photos.executive}
         actions={<Button to="/financial-hub" icon="right">Discover Financial Hub</Button>}>
         Explore financing options, bond opportunities and connections to capital through DaKa Financial Hub.
-      </Banner>
-      <div className="partnership-strip">
+      </Banner></Reveal>
+      <Reveal className="partnership-strip">
         <div><h2>Let’s create opportunities together.</h2><p>Explore a partnership with DaKa World.</p></div>
         <Link className="text-link" to={enquiryLink('Business Partnerships')}>Explore Partnerships <ArrowRight size={19} aria-hidden="true" /></Link>
-      </div>
+      </Reveal>
     </section>
   </>
 }

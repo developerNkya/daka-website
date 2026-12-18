@@ -92,7 +92,6 @@ function Footer() {
     <div className="container">
       <div className="footer-main">
         <div className="footer-brand"><Logo inverse /><p>{site.description}</p></div>
-        <nav className="footer-nav" aria-label="Footer navigation"><NavLinks /></nav>
         <div className="footer-contact">
           <strong>Get in touch</strong>
           <span>{site.location}</span>

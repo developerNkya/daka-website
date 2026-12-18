@@ -48,10 +48,10 @@ export function MotionProvider({ children }: { children: ReactNode }) {
 
 export function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   const reduce = useReducedMotion()
-  return <m.div className={className} initial={false}
-    whileInView={reduce ? undefined : { y: [7, 0], opacity: [0.86, 1] }}
-    viewport={{ once: true, amount: 0.15 }}
-    transition={{ duration: 0.46, delay, ease: 'easeOut' }}>
+  return <m.div className={className} initial={reduce ? false : { y: 22, opacity: 0 }}
+    whileInView={reduce ? undefined : { y: 0, opacity: 1 }}
+    viewport={{ once: true, amount: 0.18, margin: '0px 0px -40px 0px' }}
+    transition={{ duration: 0.58, delay, ease: 'easeOut' }}>
     {children}
   </m.div>
 }
