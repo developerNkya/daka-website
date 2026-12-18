@@ -30,7 +30,7 @@ export default function About() {
         <Reveal className="icon-card" delay={0.08}><div className="icon-tile"><Flag aria-hidden="true" /></div><div><h3>Vision</h3><p>Build a global network where businesses of every size can reach markets and access opportunities.</p></div></Reveal>
       </div>
     </section>
-    <section className="section section--mint">
+    <section className="section section--mint" id="our-ecosystem">
       <div className="container">
         <SectionTitle title="Our ecosystem"><p>A coordinated group of brands that helps businesses trade, invest and grow.</p></SectionTitle>
         <Reveal className="brand-tree">
