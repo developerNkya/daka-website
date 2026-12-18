@@ -32,7 +32,7 @@ export default function Home() {
       </SectionTitle></Reveal>
       <div className="grid-three">{priorities.map((card, index) => <Reveal key={card.title} delay={index * 0.06}><PhotoCard {...card} /></Reveal>)}</div>
     </section>
-    <section className="section section--mint">
+    <section className="section section--mint ecosystem-section">
       <div className="container">
         <Reveal><SectionTitle title="One ecosystem. Many possibilities.">
           <p>An integrated ecosystem that opens up more ways to grow, trade, invest and create lasting value.</p>

@@ -7,7 +7,7 @@ import { nav, site } from '../config/site'
 
 export function Logo({ inverse = false }: { inverse?: boolean }) {
   return <Link to="/" className="brand" aria-label="DaKa World home">
-    <img src={inverse ? '/media/logo-white.png' : '/media/logo.png'} alt="DaKa World" width="226" height="39" />
+    <img src={inverse ? '/media/daka-world-transparent-white.png' : '/media/daka-world-transparent.png'} alt="DaKa World" width="1937" height="301" />
   </Link>
 }
 
@@ -23,6 +23,8 @@ function MobileMenu() {
 
   useEffect(() => {
     if (!open) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     const active = drawer.current?.querySelector<HTMLAnchorElement>('a[aria-current="page"]')
     const initialLink = active ?? drawer.current?.querySelector<HTMLAnchorElement>('a')
     initialLink?.focus({ preventScroll: true })
@@ -43,6 +45,7 @@ function MobileMenu() {
     document.addEventListener('focusin', closeOutside)
     media.addEventListener('change', closeOnResize)
     return () => {
+      document.body.style.overflow = previousOverflow
       document.removeEventListener('keydown', closeOnEscape)
       document.removeEventListener('pointerdown', closeOutside)
       document.removeEventListener('focusin', closeOutside)
@@ -57,9 +60,11 @@ function MobileMenu() {
     </button>
     <div id="mobile-navigation">
       <AnimatePresence initial={false}>
-        {open && <m.nav ref={drawer} className="mobile-nav" aria-label="Mobile navigation"
-          initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.16 }}>
+        {open && <m.div key="backdrop" className="mobile-backdrop" aria-hidden="true" onClick={() => setOpen(false)}
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} />}
+        {open && <m.nav key="drawer" ref={drawer} className="mobile-nav" aria-label="Mobile navigation"
+          initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
+          transition={{ duration: 0.24, ease: 'easeOut' }}>
           <NavLinks onNavigate={() => setOpen(false)} />
         </m.nav>}
       </AnimatePresence>
@@ -70,6 +75,7 @@ function MobileMenu() {
 function Header() {
   const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
+  const overlaysHero = ['/', '/about', '/financial-hub', '/careers', '/contact'].includes(location.pathname)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12)
@@ -78,7 +84,7 @@ function Header() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  return <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
+  return <header className={`site-header ${overlaysHero ? 'site-header--overlay' : ''} ${scrolled ? 'is-scrolled' : ''}`}>
     <div className="container header-inner">
       <Logo />
       <nav aria-label="Main navigation" className="desktop-nav"><NavLinks /></nav>

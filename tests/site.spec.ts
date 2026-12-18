@@ -64,7 +64,7 @@ test('mobile menu supports keyboard dismissal and closes after navigation', asyn
   await expect(mobile).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Open menu' })).toBeFocused()
   await page.getByRole('button', { name: 'Open menu' }).click()
-  await page.locator('.hero-media').click()
+  await page.locator('.mobile-backdrop').click({ position: { x: 10, y: 200 } })
   await expect(mobile).toHaveCount(0)
   await expect(page).toHaveURL('/')
   await page.getByRole('button', { name: 'Open menu' }).click()
