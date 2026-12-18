@@ -46,7 +46,7 @@ export default function Home() {
       </div>
     </section>
     <section className="section section--compact container">
-      <Reveal><Banner title={<>Connecting ambition<br className="desktop-only" /> with opportunity.</>} image={photos.executive}
+      <Reveal><Banner title={<>Connecting ambition<br className="desktop-only" /> with opportunity.</>} image={photos.trade}
         actions={<Button to="/financial-hub" icon="right">Discover Financial Hub</Button>}>
         Explore financing options, bond opportunities and connections to capital through DaKa Financial Hub.
       </Banner></Reveal>

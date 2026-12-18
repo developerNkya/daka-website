@@ -101,8 +101,7 @@ test('careers combines three filters and links to the job detail', async ({ page
 })
 
 test('contact preselects an enquiry, validates and sends the form', async ({ page }) => {
-  await page.goto('/contact')
-  await page.getByRole('link', { name: 'Business Partnerships', exact: true }).click()
+  await page.goto('/contact?subject=Business%20Partnerships#message-form')
   await expect(page.getByLabel('Subject', { exact: true })).toHaveValue('Business Partnerships')
   await page.getByRole('button', { name: 'Send message' }).click()
   await expect(page.getByText('Enter your full name.')).toBeVisible()

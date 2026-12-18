@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowRight, BriefcaseBusiness, Coins, Handshake, Laptop, Mail, MapPin, MessageSquare, Phone } from 'lucide-react'
+import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useLocation } from 'react-router-dom'
@@ -11,7 +11,6 @@ import { photos } from '../config/media'
 import { site } from '../config/site'
 import { supabase } from '../lib/backend'
 
-const icons = [MessageSquare, Handshake, Coins, BriefcaseBusiness, Laptop]
 const defaults: ContactInput = { full_name: '', email: '', phone: '', subject: '', message: '', consent: false, website: '' }
 
 const fields = [
@@ -129,12 +128,11 @@ export default function Contact() {
           <div><dt><span className="icon-tile"><Mail aria-hidden="true" /></span>Email</dt><dd>{site.contactEmail ? <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> : 'To be confirmed'}</dd></div>
           <div><dt><span className="icon-tile"><Phone aria-hidden="true" /></span>Telephone</dt><dd>{site.contactPhone ? <a href={`tel:${site.contactPhone.replace(/[^+\d]/g, '')}`}>{site.contactPhone}</a> : 'To be confirmed'}</dd></div>
         </dl>
-        <div className="enquiry-types">
-          <h3>Enquiry types</h3>
-          <ul>{subjects.map((subject, index) => {
-            const Icon = icons[index]
-            return <li key={subject}><Link to={enquiryLink(subject)}><Icon aria-hidden="true" /><span>{subject}</span><ArrowRight aria-hidden="true" /></Link></li>
-          })}</ul>
+        <div className="contact-map">
+          <h3>Find us in Dar es Salaam</h3>
+          <iframe title="Map of central Dar es Salaam" loading="lazy" referrerPolicy="no-referrer-when-downgrade"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=39.24%2C-6.85%2C39.32%2C-6.78&amp;layer=mapnik" />
+          <a href="https://www.openstreetmap.org/#map=13/-6.82/39.28" target="_blank" rel="noopener noreferrer">View larger map<span className="sr-only"> (opens in a new tab)</span></a>
         </div>
       </section>
       <ContactForm />
