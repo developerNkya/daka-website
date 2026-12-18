@@ -610,3 +610,11 @@ body { background: #f7f9f8; }
 .menu-toggle:is(:hover, [aria-expanded="true"]) { color: var(--green-dark); background: #eaf7f0; border-color: #96c8aa; }
 .mobile-menu .menu-toggle[aria-expanded="true"] { color: #fff; background: #ffffff18; border-color: #ffffff78; }
 .site-header .brand, .site-footer .brand { background: transparent; padding: 0; }
+
+@media (min-width: 860px) {
+  .hero, .hero--home, .hero--finance, .hero--about, .hero--careers, .hero--contact {
+    min-height: clamp(25rem, 36vw, 32rem);
+  }
+  .hero--home { min-height: clamp(29rem, 39vw, 34rem); }
+  .hero-copy, .hero--home .hero-copy { padding-block: calc(var(--header) + 1.25rem) 2rem; }
+}
