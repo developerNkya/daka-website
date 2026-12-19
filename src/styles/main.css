@@ -680,3 +680,12 @@ body { background: #f7f9f8; }
 .footer-contact strong { color: var(--navy); }
 .footer-contact a:hover, .footer-bottom a:hover { color: var(--green-dark); }
 .footer-bottom { border-top-color: #c9ddd1; }
+
+.scroll-reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease-out, transform .7s ease-out; }
+.scroll-reveal.is-visible { opacity: 1; transform: translateY(0); }
+.scroll-reveal .section-line { transform: scaleX(0); transform-origin: left; transition: transform .7s cubic-bezier(.2,.7,.2,1) .15s; }
+.scroll-reveal.is-visible .section-line { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal { opacity: 1; transform: none; }
+  .scroll-reveal .section-line { transform: none; }
+}

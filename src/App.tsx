@@ -87,6 +87,30 @@ function NavigationEffects() {
 export function App({ initialPage, pageProps = {} }: { initialPage: { key: PageKey; Component: ComponentType<PageProps> }; pageProps?: PageProps }) {
   const location = useLocation()
   const current = selectPage(location.pathname)
+  useEffect(() => {
+    if (current === 'admin' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const entry = document.querySelector('.page-entry')
+    if (!entry) return
+    const observer = new IntersectionObserver((entries) => {
+      for (const item of entries) {
+        if (item.isIntersecting) {
+          item.target.classList.add('is-visible')
+          observer.unobserve(item.target)
+        }
+      }
+    }, { threshold: 0.08, rootMargin: '0px 0px -8% 0px' })
+    const attach = () => {
+      for (const section of entry.querySelectorAll(':scope > section:not(.hero), :scope > div.section')) {
+        if (section.classList.contains('scroll-reveal')) continue
+        section.classList.add('scroll-reveal')
+        observer.observe(section)
+      }
+    }
+    attach()
+    const mutations = new MutationObserver(attach)
+    mutations.observe(entry, { childList: true })
+    return () => { observer.disconnect(); mutations.disconnect() }
+  }, [location.pathname, current])
   const Page = current === initialPage.key ? initialPage.Component : lazyPages[current]
   const content = <Suspense fallback={<div className="container section" role="status">Loading page…</div>}><Page {...pageProps} /></Suspense>
   return <MotionConfig reducedMotion="user"><MotionProvider>
