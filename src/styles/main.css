@@ -657,3 +657,26 @@ body { background: #f7f9f8; }
 @media (min-width: 768px) {
   .contact-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); }
 }
+
+.about-intro__image { aspect-ratio: 1.9; object-position: center 22%; }
+.banner--about.banner--image { min-height: 18.5rem; }
+.banner--about .banner-media img { object-position: center top; }
+.brand-tree .brand-node--root::after,
+.brand-tree ul::before,
+.brand-tree li::before { animation: none; }
+@media (min-width: 860px) and (prefers-reduced-motion: no-preference) {
+  .brand-tree .brand-node--root::after,
+  .brand-tree li::before { transform: scaleY(0); transform-origin: top; }
+  .brand-tree ul::before { transform: scaleX(0); transform-origin: left; }
+  .brand-tree--visible .brand-node--root::after { animation: tree-line-y .32s ease-out .12s forwards; }
+  .brand-tree--visible ul::before { animation: tree-line-x .7s ease-out .44s forwards; }
+  .brand-tree--visible li::before { animation: tree-line-y .32s ease-out 1.12s forwards; }
+}
+@keyframes tree-line-x { to { transform: scaleX(1); } }
+@keyframes tree-line-y { to { transform: scaleY(1); } }
+.site-footer { color: var(--navy); background: #eef6f2; }
+.footer-brand .brand img { width: clamp(12rem, 22vw, 15rem); }
+.footer-brand p, .footer-bottom { color: var(--muted); }
+.footer-contact strong { color: var(--navy); }
+.footer-contact a:hover, .footer-bottom a:hover { color: var(--green-dark); }
+.footer-bottom { border-top-color: #c9ddd1; }

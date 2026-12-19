@@ -97,7 +97,7 @@ function Footer() {
   return <footer className="site-footer">
     <div className="container">
       <div className="footer-main">
-        <div className="footer-brand"><Logo inverse /><p>{site.description}</p></div>
+        <div className="footer-brand"><Logo /><p>{site.description}</p></div>
         <div className="footer-contact">
           <strong>Get in touch</strong>
           <span>{site.location}</span>

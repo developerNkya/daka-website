@@ -1,4 +1,6 @@
 import { Flag, Handshake, Layers3, Search, ShieldCheck, Target, Users, Scale } from 'lucide-react'
+import { useRef } from 'react'
+import { useInView } from 'framer-motion'
 import { Banner, Button, Hero, Photo, Reveal, SectionTitle, enquiryLink } from '../components/ui'
 import { photos } from '../config/media'
 
@@ -18,6 +20,8 @@ const values = [
 ]
 
 export default function About() {
+  const treeRef = useRef<HTMLDivElement>(null)
+  const treeVisible = useInView(treeRef, { once: true, amount: 0.35 })
   return <>
     <Hero title={<>Building a<br /> connected world<br /> of <em>opportunities.</em></>} description="About DaKa World" image={photos.about} variant="about" />
     <section className="section container">
@@ -33,7 +37,7 @@ export default function About() {
     <section className="section section--mint" id="our-ecosystem">
       <div className="container">
         <SectionTitle title="Our ecosystem"><p>A coordinated group of brands that helps businesses trade, invest and grow.</p></SectionTitle>
-        <Reveal className="brand-tree">
+        <div ref={treeRef}><Reveal className={`brand-tree ${treeVisible ? 'brand-tree--visible' : ''}`}>
           <div className="brand-node brand-node--root"><img src="/media/mark.png" alt="" /><div><strong>Da<em>Ka</em></strong><small>Master Brand</small></div></div>
           <ul>
             {brands.map(({ title, description, future }) => <li key={title}>
@@ -43,7 +47,7 @@ export default function About() {
               </div>
             </li>)}
           </ul>
-        </Reveal>
+        </Reveal></div>
       </div>
     </section>
     <section className="section container">
@@ -51,7 +55,7 @@ export default function About() {
       <div className="values-grid">{values.map(({ title, icon: Icon }) => <div key={title}><Icon aria-hidden="true" /><h3>{title}</h3></div>)}</div>
     </section>
     <section className="section section--compact container">
-      <Banner title="Let’s build opportunities together." image={photos.aboutPartnership}
+      <Banner className="banner--about" title="Let’s build opportunities together." image={photos.aboutPartnership}
         actions={<Button to={enquiryLink('Business Partnerships')} icon="right">Contact Us</Button>}>
         We aim to give more businesses access to markets and explore new partnerships in technology, trade and healthcare.
       </Banner>

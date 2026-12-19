@@ -104,14 +104,14 @@ export function PhotoCard({ title, description, image, to }: {
   return to ? <Link className="photo-card photo-card--linked" to={to}>{contents}</Link> : <article className="photo-card">{contents}</article>
 }
 
-export function Banner({ title, children, image, actions, light = false }: {
-  title: ReactNode; children?: ReactNode; image?: PhotoAsset; actions: ReactNode; light?: boolean
+export function Banner({ title, children, image, actions, light = false, className = '' }: {
+  title: ReactNode; children?: ReactNode; image?: PhotoAsset; actions: ReactNode; light?: boolean; className?: string
 }) {
   const ref = useRef<HTMLElement>(null)
   const reduce = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const y = useTransform(scrollYProgress, [0, 1], ['-4%', '4%'])
-  return <aside ref={ref} className={`banner ${image ? 'banner--image' : 'banner--plain'} ${light ? 'banner--light' : ''}`}>
+  return <aside ref={ref} className={`banner ${image ? 'banner--image' : 'banner--plain'} ${light ? 'banner--light' : ''} ${className}`}>
     {image && <m.div className="banner-media" style={reduce ? undefined : { y }}><Photo image={image} sizes="(min-width: 768px) 54vw, 100vw" /></m.div>}
     <svg className="banner-curve" preserveAspectRatio="none" viewBox="0 0 1000 300" aria-hidden="true">
       <path d="M0 0H625C552 97 555 206 453 300H0Z" fill={light ? '#dcefe7' : '#00B85A'} />
