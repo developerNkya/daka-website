@@ -55,7 +55,7 @@ export default function About() {
       <div className="values-grid">{values.map(({ title, icon: Icon }, index) => <Reveal key={title} delay={index * 0.14}><Icon aria-hidden="true" /><h3>{title}</h3></Reveal>)}</div>
     </section>
     <section className="section section--compact container">
-      <Banner className="banner--about" title="Let’s build opportunities together." image={photos.aboutPartnership}
+      <Banner className="banner--about" title={<>Let’s build opportunities <em>together.</em></>} image={photos.aboutPartnership}
         actions={<Button to={enquiryLink('Business Partnerships')} icon="right">Contact Us</Button>}>
         We aim to give more businesses access to markets and explore new partnerships in technology, trade and healthcare.
       </Banner>

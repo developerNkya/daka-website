@@ -50,7 +50,7 @@ export default function FinancialHub() {
       <p className="finance-note">Financing decisions are made independently by the respective financing partners.</p>
     </section>
     <section className="section section--compact container">
-      <Banner title="Ready to move forward?" image={photos.financeBanner} actions={<RegisterButton />}>
+      <Banner title={<>Ready to move <em>forward?</em></>} image={photos.financeBanner} actions={<RegisterButton />}>
         Connect your business or project with financing partners through DaKa Financial Hub.
       </Banner>
     </section>

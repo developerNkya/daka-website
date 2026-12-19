@@ -139,7 +139,7 @@ export default function Contact() {
     </div>
     <section className="section section--mint">
       <div className="container">
-        <Banner light title="Let’s create opportunities together." image={photos.contactPartnership}
+        <Banner light title={<>Let’s create opportunities <em>together.</em></>} image={photos.contactPartnership}
           actions={<Button to={enquiryLink('Business Partnerships')} icon="right">Explore Partnerships</Button>}>
           Explore a partnership that connects your business with new markets, organisations or financing partners.
         </Banner>
