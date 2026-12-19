@@ -24,7 +24,7 @@ export function Button({ to, children, variant = 'primary', icon, className = ''
 export function RegisterButton() {
   return site.financialHub
     ? <Button to={site.financialHub} icon="external">Register Now</Button>
-    : <Button to="/contact?subject=Financial%20Hub#message-form" icon="right">Ask about registration</Button>
+    : <Button to="/contact?subject=Financial%20Hub#message-form" icon="right">Get Started</Button>
 }
 
 export function Photo({ image, className = '', priority = false, sizes = '(min-width: 768px) 34vw, 100vw' }: {
@@ -33,10 +33,10 @@ export function Photo({ image, className = '', priority = false, sizes = '(min-w
   priority?: boolean
   sizes?: string
 }) {
-  const [name, alt] = image
+  const [name, alt, format = 'webp'] = image
   return (
-    <img className={className} src={`/media/${name}.webp`}
-      srcSet={`/media/${name}-small.webp 480w, /media/${name}.webp ${priority ? 1200 : 800}w`}
+    <img className={className} src={`/media/${name}.${format}`}
+      srcSet={`/media/${name}-small.${format} 480w, /media/${name}.${format} ${priority ? 1200 : 800}w`}
       sizes={sizes} alt={alt} loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : 'auto'} decoding="async" />
   )

@@ -1,6 +1,6 @@
 import { ArrowRight, Network, Sprout, UsersRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Banner, Button, Hero, Reveal, SectionTitle } from '../components/ui'
+import { Banner, Button, Hero, PhotoCard, Reveal, SectionTitle } from '../components/ui'
 import { photos } from '../config/media'
 import { site } from '../config/site'
 
@@ -8,6 +8,18 @@ const ecosystem = [
   { title: 'DaKa Technologies Limited', description: 'The independent technology engine behind our platforms.', icon: Network },
   { title: 'DaKa Fursa', description: 'A customer-facing way to catch opportunities.', icon: UsersRound },
   { title: 'Future DaKa Entities', description: 'New ventures as the DaKa ecosystem grows.', icon: Sprout },
+]
+
+const pathways = [
+  { title: 'Trade and supply', description: 'Explore connections across procurement, suppliers and regional markets.', image: photos.trade },
+  { title: 'Financial opportunity', description: 'Discover financing pathways for purchases, supply and project delivery.', image: photos.warehouse },
+  { title: 'People and careers', description: 'Find opportunities to grow your experience and help others move forward.', image: photos.collaboration },
+]
+
+const nextSteps = [
+  { number: '01', title: 'Explore', description: 'See how the DaKa ecosystem connects people, businesses and institutions.' },
+  { number: '02', title: 'Find your path', description: 'Visit the Financial Hub, learn about our work or browse current careers.' },
+  { number: '03', title: 'Start a conversation', description: 'Tell us what you are looking for and where you want to go next.' },
 ]
 
 export default function Home() {
@@ -29,6 +41,31 @@ export default function Home() {
           </Link>
         </Reveal>)}
       </div>
+    </section>
+    <section className="section section--mint">
+      <div className="container">
+        <SectionTitle title="Where opportunity takes shape">
+          <p>Explore a few of the ways DaKa brings people and possibilities together.</p>
+        </SectionTitle>
+        <div className="grid-three">
+          {pathways.map((pathway, index) => <Reveal key={pathway.title} delay={index * 0.18}>
+            <PhotoCard {...pathway} />
+          </Reveal>)}
+        </div>
+      </div>
+    </section>
+    <section className="section container">
+      <SectionTitle title="Your next step starts here">
+        <p>Get to know the ecosystem, choose what matters to you, and connect with us.</p>
+      </SectionTitle>
+      <div className="home-steps">
+        {nextSteps.map((step, index) => <Reveal key={step.number} className="home-step" delay={index * 0.18}>
+          <span className="home-step__number">{step.number}</span>
+          <h3>{step.title}</h3>
+          <p>{step.description}</p>
+        </Reveal>)}
+      </div>
+      <Button to="/contact" variant="quiet" icon="right">Get in touch</Button>
     </section>
     <section className="section section--compact container">
       <Reveal><Banner title={<>Connecting ambition<br className="desktop-only" /> with opportunity.</>} image={photos.trade}

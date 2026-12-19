@@ -1,5 +1,5 @@
 import { Boxes, FilePenLine, Landmark, Laptop, ShoppingCart, UsersRound } from 'lucide-react'
-import { Banner, Button, Hero, PhotoCard, RegisterButton, Reveal, SectionTitle, enquiryLink } from '../components/ui'
+import { Banner, Button, Hero, PhotoCard, RegisterButton, Reveal, SectionTitle } from '../components/ui'
 import { photos } from '../config/media'
 
 const audiences = [
@@ -13,9 +13,9 @@ const steps = [
   { title: 'Connect with financing partners', icon: UsersRound },
 ]
 const pathways = [
-  { title: 'Purchase Order Financing', image: photos.warehouse },
-  { title: 'Supplier Funding', image: photos.supplier },
-  { title: 'Project Financing Enquiries', image: photos.project },
+  { title: 'Purchase Order Financing', description: 'Funding linked to a confirmed purchase order may help a business source goods before its buyer pays.', image: photos.warehouse },
+  { title: 'Supplier Funding', description: 'A supplier may seek working capital to fulfil an order while managing the gap between delivery and payment.', image: photos.supplier },
+  { title: 'Project Financing Enquiries', description: 'Businesses can present a project funding need for consideration by relevant financing partners.', image: photos.project },
 ]
 
 export default function FinancialHub() {
@@ -43,12 +43,16 @@ export default function FinancialHub() {
       </div>
     </section>
     <section className="section container">
-      <SectionTitle title="Explore financing pathways." />
+      <SectionTitle title="Types of financing enquiries."><p>These examples show the kinds of needs you can discuss through DaKa Financial Hub.</p></SectionTitle>
       <div className="grid-three">
-        {pathways.map((pathway, index) => <Reveal key={pathway.title} delay={index * 0.18}><PhotoCard {...pathway} to={enquiryLink('Financial Hub', pathway.title)} /></Reveal>)}
+        {pathways.map((pathway, index) => <Reveal key={pathway.title} delay={index * 0.18}><PhotoCard {...pathway} /></Reveal>)}
       </div>
       <p className="finance-note">Financing decisions are made independently by the respective financing partners.</p>
     </section>
-    <section className="section section--compact container"><Banner title="Ready to get started?" actions={<RegisterButton />} /></section>
+    <section className="section section--compact container">
+      <Banner title="Ready to move forward?" image={photos.financeBanner} actions={<RegisterButton />}>
+        Connect your business or project with financing partners through DaKa Financial Hub.
+      </Banner>
+    </section>
   </>
 }

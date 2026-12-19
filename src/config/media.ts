@@ -4,6 +4,7 @@ export const photos = {
   contact: ['contact-hero', 'The Dar es Salaam skyline across the waterfront'],
   careers: ['careers-hero', 'Tanzanian colleagues collaborating in a light-filled office'],
   finance: ['finance-hero', 'Two business professionals discussing financing at a desk'],
+  financeBanner: ['finance-banner', 'An entrepreneur discussing a project plan with a financing professional', 'jpg'],
   warehouse: ['warehouse', 'A warehouse manager checking inventory on a tablet'],
   trade: ['trade', 'A container ship and loading cranes at port'],
   bonds: ['bonds', 'Two professionals reviewing documents in a meeting'],
@@ -19,4 +20,4 @@ export const photos = {
   executive: ['executive', 'A smiling executive seated by his office window'],
 } as const
 
-export type PhotoAsset = readonly [name: string, alt: string]
+export type PhotoAsset = readonly [name: string, alt: string, format?: 'jpg']
