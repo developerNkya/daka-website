@@ -65,8 +65,8 @@ function Opportunities() {
           <h3>{items.length ? 'No matching opportunities' : 'No open positions at the moment'}</h3>
           <p>{items.length ? 'Try a different keyword or update your filters.' : 'When a new position opens, you’ll find it listed here.'}</p>
           {hasFilters && <button type="button" className="button button--quiet" onClick={clearFilters}>Clear filters</button>}
-        </div> : <ul className="career-list">
-          {visible.map((job) => <li key={job.id} className="job-row">
+        </div> : <div className="career-list" role="list">
+          {visible.map((job, index) => <Reveal key={job.id} delay={Math.min(index, 5) * 0.16}><div className="job-row" role="listitem">
             <div><h3>{job.title}</h3><p>{job.department}</p></div>
             <div className="job-row__meta">
               <span><MapPin aria-hidden="true" />{job.location}</span>
@@ -74,8 +74,8 @@ function Opportunities() {
               {job.application_deadline && <span><CalendarDays aria-hidden="true" /><time dateTime={job.application_deadline}>{formatDeadline(job.application_deadline)}</time></span>}
             </div>
             <Button to={`/careers/${job.slug}`} icon="right">View details<span className="sr-only"> for {job.title}</span></Button>
-          </li>)}
-        </ul>}
+          </div></Reveal>)}
+        </div>}
       </>}
     </div>
   </section>
@@ -89,7 +89,7 @@ export default function Careers() {
     </Hero>
     <section className="section container">
       <SectionTitle title="Why work with DaKa?"><p>Help businesses find new opportunities and solve practical challenges in trade, technology and finance.</p></SectionTitle>
-      <div className="grid-three">{culture.map((card, index) => <Reveal key={card.title} delay={index * 0.06}><PhotoCard {...card} /></Reveal>)}</div>
+      <div className="grid-three">{culture.map((card, index) => <Reveal key={card.title} delay={index * 0.18}><PhotoCard {...card} /></Reveal>)}</div>
     </section>
     <Opportunities />
     <section className="section section--compact container">

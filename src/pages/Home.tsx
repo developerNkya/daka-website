@@ -22,7 +22,7 @@ export default function Home() {
         <p>One master brand connects DaKa World, DaKa Technologies, DaKa Fursa and future DaKa entities to create more opportunities together.</p>
       </SectionTitle></Reveal>
       <div className="home-ecosystem-grid">
-        {ecosystem.map(({ title, description, icon: Icon }, index) => <Reveal key={title} delay={index * 0.06}>
+        {ecosystem.map(({ title, description, icon: Icon }, index) => <Reveal key={title} delay={index * 0.18}>
           <Link className="home-ecosystem-card" to="/about#our-ecosystem">
             <span className="home-ecosystem-icon"><Icon size={34} strokeWidth={1.7} aria-hidden="true" /></span>
             <h3>{title}</h3><p>{description}</p><span className="home-ecosystem-action">Learn more</span>

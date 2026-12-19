@@ -52,7 +52,7 @@ export default function About() {
     </section>
     <section className="section container">
       <SectionTitle title="Our values" />
-      <div className="values-grid">{values.map(({ title, icon: Icon }) => <div key={title}><Icon aria-hidden="true" /><h3>{title}</h3></div>)}</div>
+      <div className="values-grid">{values.map(({ title, icon: Icon }, index) => <Reveal key={title} delay={index * 0.14}><Icon aria-hidden="true" /><h3>{title}</h3></Reveal>)}</div>
     </section>
     <section className="section section--compact container">
       <Banner className="banner--about" title="Let’s build opportunities together." image={photos.aboutPartnership}
