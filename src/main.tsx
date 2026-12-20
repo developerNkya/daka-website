@@ -17,14 +17,19 @@ if (path === '/admin/preview') {
   document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex, nofollow">')
   void import('./daka/admin-preview.jsx')
 } else if (redesignRoutes.has(path)) {
-  root.innerHTML = `
-    <a class="skip" href="#main-content">Skip to main content</a>
-    <header class="site-header" id="header"></header>
-    <main id="main-content" tabindex="-1"></main>
-    <footer id="footer"></footer>
-    <dialog id="enquiry-dialog" aria-labelledby="enquiry-title"></dialog>
-  `
-  void import('./daka/public.js')
+  void import('./daka/public.js').then(({ mountPublic }) => {
+    root.innerHTML = `
+      <a class="skip" href="#main-content">Skip to main content</a>
+      <header class="site-header" id="header"></header>
+      <main id="main-content" tabindex="-1"></main>
+      <footer id="footer"></footer>
+      <dialog id="enquiry-dialog" aria-labelledby="enquiry-title"></dialog>
+    `
+    mountPublic()
+  }).catch(() => {
+    // Keep the server-rendered page visible if a deployment asset is unavailable.
+    void import('./styles/main.css')
+  })
 } else {
   const key = selectPage(path)
   const data = document.getElementById('daka-data')

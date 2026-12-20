@@ -1,1 +1,1 @@
-export {}
+export function mountPublic(): void

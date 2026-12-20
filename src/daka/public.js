@@ -12,8 +12,8 @@ import asset8 from "./assets/procurement.webp"
 import asset9 from "./assets/trade.webp"
 import asset10 from "./assets/logo.png"
 const $=s=>document.querySelector(s);
-const main=$("#main-content");
-const dialogue=$("#enquiry-dialog");
+let main;
+let dialogue;
 const readLanguage=()=>{try{return localStorage.getItem("daka-language")==="sw"?"sw":"en"}catch{return "en"}};
 const saveLanguage=value=>{try{localStorage.setItem("daka-language",value)}catch{/* Keep the selection for this session. */}};
 let language=readLanguage();
@@ -522,5 +522,9 @@ window.addEventListener("storage", event => {
   if (route === "local") renderLocalCards();
  }
 });
-renderAll(Boolean(location.hash));
+export function mountPublic() {
+ main = $("#main-content");
+ dialogue = $("#enquiry-dialog");
+ renderAll(Boolean(location.hash));
+}
 
