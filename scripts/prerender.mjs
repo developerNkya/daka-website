@@ -10,6 +10,8 @@ await Promise.all([
   }),
   render('/404', template).then(({ html }) => writeFile('dist/404.html', html)),
   writeFile('dist/admin.html', adminShell(template)),
+  ...['local', 'marketplace', 'procurement', 'trade', 'bonds', 'finance', 'technology', 'intelligence', 'partnerships']
+    .map((path) => writeFile(`dist/${path}.html`, template)),
   writeFile('dist/robots.txt', robotsTXT()),
   generateSitemap(false).then((xml) => writeFile('dist/sitemap.xml', xml)),
 ])

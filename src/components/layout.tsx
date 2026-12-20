@@ -6,13 +6,13 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import { nav, site } from '../config/site'
 
 export function Logo({ inverse = false }: { inverse?: boolean }) {
-  return <Link to="/" className="brand" aria-label="DaKa World home">
+  return <a href="/" className="brand" aria-label="DaKa World home">
     <img src={inverse ? '/media/daka-world-transparent-white.png' : '/media/daka-world-transparent.png'} alt="DaKa World" width="1937" height="301" />
-  </Link>
+  </a>
 }
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
-  return nav.map(({ href, label }) => <NavLink key={href} to={href} end={href === '/'} onClick={onNavigate}>{label}</NavLink>)
+  return nav.map(({ href, label }) => <NavLink key={href} to={href} end={href === '/'} reloadDocument={href === '/' || href === '/about'} onClick={onNavigate}>{label}</NavLink>)
 }
 
 function MobileMenu() {

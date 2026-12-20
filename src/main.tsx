@@ -1,7 +1,5 @@
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import '@fontsource-variable/plus-jakarta-sans/wght.css'
-import './styles/main.css'
 import { App } from './App'
 import type { PageProps } from './App'
 import { pages, selectPage } from './routes'
@@ -9,12 +7,35 @@ import { pages, selectPage } from './routes'
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing application root')
 
-const key = selectPage(window.location.pathname)
-const data = document.getElementById('daka-data')
-const pageProps = data?.textContent ? JSON.parse(data.textContent) as PageProps : {}
+const path = window.location.pathname.replace(/\/+$/, '') || '/'
+const redesignRoutes = new Set([
+  '/', '/about', '/local', '/marketplace', '/procurement',
+  '/trade', '/bonds', '/finance', '/technology', '/intelligence', '/partnerships',
+])
 
-void pages[key]().then(({ default: Component }) => {
-  const app = <BrowserRouter><App initialPage={{ key, Component }} pageProps={pageProps} /></BrowserRouter>
-  if (data && pageProps.initialPath === (window.location.pathname.replace(/\/+$/, '') || '/')) hydrateRoot(root, app)
-  else createRoot(root).render(app)
-})
+if (path === '/admin/preview') {
+  document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex, nofollow">')
+  void import('./daka/admin-preview.jsx')
+} else if (redesignRoutes.has(path)) {
+  root.innerHTML = `
+    <a class="skip" href="#main-content">Skip to main content</a>
+    <header class="site-header" id="header"></header>
+    <main id="main-content" tabindex="-1"></main>
+    <footer id="footer"></footer>
+    <dialog id="enquiry-dialog" aria-labelledby="enquiry-title"></dialog>
+  `
+  void import('./daka/public.js')
+} else {
+  const key = selectPage(path)
+  const data = document.getElementById('daka-data')
+  const pageProps = data?.textContent ? JSON.parse(data.textContent) as PageProps : {}
+  void Promise.all([
+    import('@fontsource-variable/plus-jakarta-sans/wght.css'),
+    import('./styles/main.css'),
+    pages[key](),
+  ]).then(([, , { default: Component }]) => {
+    const app = <BrowserRouter><App initialPage={{ key, Component }} pageProps={pageProps} /></BrowserRouter>
+    if (data && pageProps.initialPath === path) hydrateRoot(root, app)
+    else createRoot(root).render(app)
+  })
+}

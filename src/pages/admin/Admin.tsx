@@ -1,7 +1,7 @@
 import { BriefcaseBusiness, ClipboardList, FileText, Inbox, LogOut, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, Navigate, useLocation } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { Logo } from '../../components/layout'
 import { supabase } from '../../lib/backend'
 import { useAdminAccess } from './auth'
@@ -96,7 +96,8 @@ function Login({ denied = false, unavailable = false }: { denied?: boolean; unav
         </form>
       </>}
       {error && <p className="field-error" role="alert">{error}</p>}
-      <Link to="/" className="text-link">Back to DaKa World</Link>
+      <a href="/" className="text-link">Back to DaKa World</a>
+      <a href="/admin/preview" className="text-link">Open local marketplace admin preview</a>
     </div>
   </main>
 }
@@ -108,6 +109,7 @@ function Dashboard() {
   return <div className="admin-shell">
     <a className="skip-link" href="#admin-content">Skip to dashboard content</a>
     <header className="admin-header"><Logo /><div className="actions">
+      <a href="/admin/preview" className="button button--quiet">Marketplace admin preview</a>
       <button type="button" className="button button--primary" onClick={() => { setView('careers'); setNewCareer(true) }}><Plus size={17} aria-hidden="true" /> New opportunity</button>
       <button type="button" className="button button--quiet" onClick={() => { void signOut().catch(() => setError('Sign-out failed. Please try again.')) }}><LogOut size={16} aria-hidden="true" /> Sign out</button>
     </div></header>

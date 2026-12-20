@@ -18,7 +18,7 @@ export function Button({ to, children, variant = 'primary', icon, className = ''
   const classes = `button button--${variant} ${className}`
   return to.startsWith('https://')
     ? <a className={classes} href={to}>{label}</a>
-    : <Link className={classes} to={to}>{label}</Link>
+    : <Link className={classes} to={to} reloadDocument={to === '/' || to === '/about'}>{label}</Link>
 }
 
 export function RegisterButton() {

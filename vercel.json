@@ -9,6 +9,7 @@
   },
   "rewrites": [
     { "source": "/admin/login", "destination": "/admin" },
+    { "source": "/admin/preview", "destination": "/admin" },
     { "source": "/careers/:slug", "destination": "/api/public?slug=:slug" },
     { "source": "/sitemap.xml", "destination": "/api/public?kind=sitemap" }
   ],
