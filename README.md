@@ -129,7 +129,7 @@ If you already have a production `APP_KEY`, keep it and skip key generation. PHP
 
 When the host lets you set the document root, point it at this project's `public/` directory. On Apache hosting with a fixed `public_html/`, upload the deployment files directly into `public_html/`, including the root `.htaccess` and the entire `public/` directory with its own `.htaccess`. The root rewrite requires Apache 2.4 with `mod_rewrite` enabled and rewrite overrides allowed. It routes requests through `public/` and blocks direct access to private files.
 
-Upload `.env`, `.htaccess`, `artisan`, `composer.json`, `composer.lock`, `app/`, `bootstrap/`, `config/`, `routes/`, `storage/`, `vendor/`, and `public/`. The React source and Node dependencies are only needed on the machine that builds the site.
+Upload `.env`, `.htaccess`, `index.php`, `artisan`, `composer.json`, `composer.lock`, `app/`, `bootstrap/`, `config/`, `routes/`, `storage/`, `vendor/`, and `public/`. The React source and Node dependencies are only needed on the machine that builds the site.
 
 Before entering production credentials on a fixed document root, verify that a harmless temporary dotfile at the root returns HTTP 403, then remove it. Verify that the home page and a direct link such as `/about` both load, including their scripts and images.
 
