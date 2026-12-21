@@ -1,7 +1,7 @@
 import { cp, mkdir, readdir } from 'node:fs/promises'
 
-const publicDir = 'laravel/public'
-const pagesDir = 'laravel/storage/pages'
+const publicDir = 'public'
+const pagesDir = 'storage/pages'
 await mkdir(pagesDir, { recursive: true })
 await Promise.all([
   ...['assets', 'media', 'daka', 'robots.txt'].map((name) => cp(`dist/${name}`, `${publicDir}/${name}`, { recursive: true })),

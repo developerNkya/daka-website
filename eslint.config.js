@@ -4,7 +4,7 @@ import hooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 
 export default ts.config(
-  { ignores: ['dist/**', 'server-dist/**', 'laravel/public/**', 'laravel/vendor/**', 'test-results/**', 'playwright-report/**'] },
+  { ignores: ['dist/**', 'server-dist/**', 'public/**', 'vendor/**', 'test-results/**', 'playwright-report/**'] },
   js.configs.recommended,
   ...ts.configs.recommended,
   {

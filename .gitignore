@@ -7,14 +7,14 @@ playwright-report/
 test-results/
 .vercel/
 
-/laravel/vendor/
-/laravel/bootstrap/cache/*.php
-/laravel/storage/pages/
-/laravel/public/assets/
-/laravel/public/media/
-/laravel/public/daka/
-/laravel/public/robots.txt
-/laravel/storage/framework/*/*
-/laravel/storage/logs/*
-!/laravel/storage/framework/*/.gitkeep
-!/laravel/storage/logs/.gitkeep
+/vendor/
+/bootstrap/cache/*.php
+/storage/pages/
+/public/assets/
+/public/media/
+/public/robots.txt
+/storage/framework/*/*
+/storage/logs/*
+!/storage/framework/*/.gitkeep
+!/storage/logs/.gitkeep
+/public/daka/
