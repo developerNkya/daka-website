@@ -21,7 +21,12 @@ final class Website
         $found = preg_match('/^[a-z0-9-]+$/D', $name)
             && !in_array($name, ['404', 'career-template'], true) && is_file($file);
 
-        return response($this->read($found ? "{$name}.html" : '404.html'), $found ? 200 : 404,
+        $html = $this->read($found ? "{$name}.html" : '404.html');
+        if ($found && app()->environment('local')) {
+            $html = str_replace('</head>', '<meta name="daka-workspace" content="local"></head>', $html);
+        }
+
+        return response($html, $found ? 200 : 404,
             $name === 'admin' ? ['X-Robots-Tag' => 'noindex, nofollow'] : []);
     }
 

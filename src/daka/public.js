@@ -143,6 +143,7 @@ const generalLabel=()=>t("Register interest","Andikisha nia");
 const button=(text,href,style="btn-primary",more="")=>`<a class="btn ${style}" href="${href}" ${more}>${text}</a>`;
 const enqBtn=(text,key,style="btn-primary")=>`<button type="button" class="btn ${style}" data-enquiry="${key}">${text}</button>`;
 function renderHeader(){
+ const workspaceEnabled = Boolean(document.querySelector('meta[name="daka-workspace"]'));
  $("#header").innerHTML=`<div class="nav-shell">
   <a class="brand" href="#home" aria-label="DaKa World home"><img src="${LOGO}" alt="DaKa World" width="900" height="140"></a>
   <nav class="nav-links" id="navigation" aria-label="${t("Main navigation","Mwongozo mkuu")}">
@@ -158,7 +159,7 @@ function renderHeader(){
    <button type="button" class="btn btn-primary mobile-only" data-enquiry="General">${generalLabel()}</button>
   </nav>
   <div class="nav-actions"><button class="lang" type="button" id="lang-toggle" aria-label="${t("Switch to Kiswahili","Badili kwenda Kiingereza")}"><${language==="en"?"strong":"span"}>EN</${language==="en"?"strong":"span"}><span>/</span><${language==="sw"?"strong":"span"}>SW</${language==="sw"?"strong":"span"}></button>
-   ${enqBtn(generalLabel(),"General","btn-primary btn-sm")}
+   ${workspaceEnabled ? `<a href="/workspace" class="btn btn-primary btn-sm workspace-header-link">${t("Sign in","Ingia")}</a>` : enqBtn(generalLabel(),"General","btn-primary btn-sm")}
    <button id="mobile-toggle" aria-controls="navigation" aria-expanded="false" aria-label="${t("Open menu","Fungua menyu")}" class="mobile-toggle" type="button"><i></i><i></i><i></i></button>
   </div>
  </div>`;

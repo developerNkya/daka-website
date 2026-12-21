@@ -134,3 +134,14 @@ Upload `.env`, `.htaccess`, `index.php`, `artisan`, `composer.json`, `composer.l
 Before entering production credentials on a fixed document root, verify that a harmless temporary dotfile at the root returns HTTP 403, then remove it. Verify that the home page and a direct link such as `/about` both load, including their scripts and images.
 
 For local development, use `php artisan serve` from the project root. After frontend edits, run `npm run build` and refresh.
+
+## Local workspace preview
+
+With `APP_ENV=local`, generate an application key if needed, run `npm run build`, and start `php artisan serve`. Select **Sign in** in the homepage header or open `/workspace` directly.
+
+Create a local account, sign in with its email and password, or choose **Try a sample account** to review any of the six roles. New accounts start with empty workspaces. Administrator access is available through the sample account picker, and self-registration only offers the five public roles. Local accounts use hashed passwords and are stored under `storage/app/private/workspace/`. The workspace routes are disabled outside the local environment.
+
+The controller retrieves sample records through `App\Workspace\WorkspaceRepository`. For MySQL, replace the local account store and bind a database-backed repository. Production account verification and recovery still need implementation. The existing public site and administrator sign-in continue using their current data integrations.
+
+
+The reduced dashboard scope uses a shared customer workspace for all public roles, with listings, enquiries, and profile. Administrator pages cover listings, enquiries, accounts, and profile. Advanced role-specific workflows are excluded from this version.

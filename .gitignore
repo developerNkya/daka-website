@@ -18,3 +18,8 @@ node_modules/
 # !/storage/framework/*/.gitkeep
 # !/storage/logs/.gitkeep
 # /public/daka/
+
+/storage/app/private/workspace/
+/storage/framework/cache/data/
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitkeep

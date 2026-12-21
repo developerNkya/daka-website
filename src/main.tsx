@@ -13,7 +13,9 @@ const redesignRoutes = new Set([
   '/trade', '/bonds', '/finance', '/technology', '/intelligence', '/partnerships',
 ])
 
-if (path === '/admin/preview') {
+if (path === '/workspace' && document.getElementById('workspace-data')) {
+  void import('./daka/workspace')
+} else if (path === '/admin/preview') {
   document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex, nofollow">')
   void import('./daka/admin-preview.jsx')
 } else if (redesignRoutes.has(path)) {
