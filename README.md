@@ -120,9 +120,15 @@ Use Linux Web Hosting (cPanel) with PHP 8.3 or newer. See [GoDaddy's PHP setting
 
 1. Set the production frontend variables above in the repository's `.env.local`. Run `npm ci` and `npm run build` on your development machine. This builds the existing frontend and stages it inside `laravel/`. GoDaddy only needs PHP at runtime.
 2. Inside `laravel/`, run `composer install --no-dev --optimize-autoloader`. Copy `.env.example` to `.env`, set `APP_URL` to the same HTTPS origin as `VITE_SITE_URL`, and set `DAKA_SUPABASE_URL` and `DAKA_SUPABASE_PUBLISHABLE_KEY` to the corresponding frontend values. Run `php artisan key:generate`. Use the publishable key for the Laravel lookups.
-3. Upload the assembled `laravel/` directory, including `vendor/`, `storage/pages/`, and the hidden `public/.htaccess`. Point the domain's document root to `laravel/public`. Ensure PHP can write to `storage` and `bootstrap/cache`. For a primary domain with a fixed `public_html`, keep the Laravel directory outside it, copy only the contents of `laravel/public` into `public_html`, and adjust both bootstrap paths in the copied `index.php` to point to the private Laravel directory.
+3. Upload the assembled `laravel/` directory, including `vendor/`, `storage/pages/`, and the hidden `public/.htaccess`. Point the domain's document root to `laravel/public`. Ensure PHP can write to `storage` and `bootstrap/cache`. For a primary domain with a fixed `public_html`, keep the Laravel directory outside it, copy only the contents of `laravel/public` into `public_html`, and name the private sibling directory `laravel`. The supplied `index.php` resolves that directory automatically.
 4. Add the production origin to the existing Supabase function and Turnstile configuration. Check the home page, a direct career URL, admin sign-in, contact submission, and `/sitemap.xml`.
 
 Laravel checks the current public career record and returns the corresponding HTTP status. React renders the career details and job structured data in the browser. The sitemap still includes live published jobs. Existing Supabase data and authorization remain in use.
 
 To preview the Laravel build locally, run `php artisan serve` from the repository root after building and installing dependencies.
+
+### WazoHost or another host with a fixed public_html
+
+Place the private application at `~/laravel`. Upload the **contents** of `laravel/public` to `~/public_html`, including the hidden `.htaccess`, `index.php`, and the built asset directories. Keep `.env`, `vendor/` and `storage/pages/` under `~/laravel`. This setup uses the same Apache rewrite file as the GoDaddy setup above.
+
+If the page is still blank, check the hosting error log for PHP startup errors and the browser Network panel for failed `/assets/` requests. A successful HTML response with missing JavaScript usually means the upload contains assets from a different build.
