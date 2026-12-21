@@ -1,20 +1,20 @@
 node_modules/
-dist/
-server-dist/
-.env*
-!.env.example
-playwright-report/
-test-results/
-.vercel/
+# dist/
+# server-dist/
+# .env*
+# !.env.example
+# playwright-report/
+# test-results/
+# .vercel/
 
-/vendor/
-/bootstrap/cache/*.php
-/storage/pages/
-/public/assets/
-/public/media/
-/public/robots.txt
-/storage/framework/*/*
-/storage/logs/*
-!/storage/framework/*/.gitkeep
-!/storage/logs/.gitkeep
-/public/daka/
+# /vendor/
+# /bootstrap/cache/*.php
+# /storage/pages/
+# /public/assets/
+# /public/media/
+# /public/robots.txt
+# /storage/framework/*/*
+# /storage/logs/*
+# !/storage/framework/*/.gitkeep
+# !/storage/logs/.gitkeep
+# /public/daka/
