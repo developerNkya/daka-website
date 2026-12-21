@@ -1,4 +1,4 @@
-DirectoryIndex disabled
+<!-- DirectoryIndex disabled
 DirectoryIndex index.php
 RewriteEngine On
 
@@ -8,4 +8,4 @@ RewriteRule ^$ index.php [L]
 # Serve built JavaScript, styles and images directly.
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^ index.php [L]
+RewriteRule ^ index.php [L] -->
