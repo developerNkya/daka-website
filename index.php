@@ -1,25 +1,29 @@
 <?php
 
-error_reporting(E_ALL);
-ini_set('display_errors', '0');
-ini_set('log_errors', '1');
-ini_set('error_log', '/home/dakaworl/php-errors.log');
-
-
 use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
-$base = '/home/dakaworl/repositories/daka-website';
+// Support a full project upload or a public_html beside the private checkout.
+$base = is_file(__DIR__.'/bootstrap/app.php')
+    ? __DIR__
+    : dirname(__DIR__).'/repositories/daka-website';
 
-if (file_exists($maintenance = $base.'/storage/framework/maintenance.php')) {
+if (!is_file($base.'/vendor/autoload.php') || !is_file($base.'/bootstrap/app.php')) {
+    http_response_code(503);
+    exit('Website temporarily unavailable. Check the Laravel application path and Composer dependencies.');
+}
+
+if (is_file($maintenance = $base.'/storage/framework/maintenance.php')) {
     require $maintenance;
 }
 
 require $base.'/vendor/autoload.php';
 
-$app = require_once $base.'/bootstrap/app.php';
+$app = require $base.'/bootstrap/app.php';
 
-$app->usePublicPath(__DIR__);
+if ($base !== __DIR__) {
+    $app->usePublicPath(__DIR__);
+}
 
 $app->handleRequest(Request::capture());

@@ -1,3 +1,16 @@
-<IfModule mod_rewrite.c>
-  RewriteEngine On RewriteRule ^(.*)$ public/$1 [L]
-</IfModule>
+DirectoryIndex index.php
+RewriteEngine On
+
+RewriteRule (^|/)\. - [F]
+RewriteRule ^(?:app|bootstrap|config|resources|routes|storage|vendor|src|shared|scripts|api|supabase|tests|dist|server-dist|node_modules)(?:/|$) - [F,NC]
+RewriteRule ^(?:composer\.(?:json|lock)|package(?:-lock)?\.json|artisan|README\.md)$ - [F,NC]
+
+# Serve assets from public/ in the full project layout.
+RewriteCond %{DOCUMENT_ROOT}/public/$1 -f
+RewriteRule ^(.+)$ public/$1 [END]
+
+# Also support compiled assets uploaded directly beside index.php.
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^(?:assets/|media/|daka/|robots\.txt$|index\.php$) - [END]
+
+RewriteRule ^ index.php [END]
