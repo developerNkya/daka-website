@@ -12,6 +12,18 @@ cp .env.example .env.local
 npm run dev
 ```
 
+To run the PHP-hosted site on localhost, use PHP 8.3+ and Composer:
+
+```sh
+composer install --working-dir=laravel
+cp laravel/.env.example laravel/.env
+php artisan key:generate
+npm run build
+php artisan serve
+```
+
+Open http://127.0.0.1:8000. After editing the frontend, run `npm run build` and refresh the page. Keep the Artisan server running.
+
 The public pages can be reviewed with an empty environment file. Careers show the empty state, the contact form reports that online submissions are unavailable, and the Financial Hub links to a registration enquiry.
 
 | Variable | Value |
@@ -101,3 +113,16 @@ Use case photorealistic-natural. One high-resolution, landscape, precisely align
 Use case photorealistic-natural. A wide 3:2 contact sheet of precisely four full-bleed and separate landscape 3:2 photographs, 2 columns and 2 rows equal dimensions divided precisely at the center, zero gaps, labels, borders, typography, logos or overlay. Separate shots for a premium Tanzania corporate site. In the top-left, a thoughtful Tanzanian woman in a cream blazer and a man in a subtly patterned navy suit look out above the Dar es Salaam skyline in a sunny glass atrium, both faces around the upper central part of the frame and the city visible on the right. In the top-right, a friendly smiling Tanzanian man in a navy suit and open collar, seated in a modern office with hands folded in foreground, framed mid-torso-up with his face near horizontal center and at 40 percent down. In the bottom-left, a confident young Tanzanian business professional, short neat hair, navy blazer and pale blue shirt, looking slightly off camera with a welcoming smile, seated in sunlight in a contemporary workplace, head fully in frame at 40 percent down. In the bottom-right, a group of three East African professionals having a warm partnership meeting, a woman with braided hair and a forest green blazer smiling, two men wearing navy and gray business casual clothing, laptop visible in foreground, framed from mid-torso up in a glass meeting room, expressive faces near center. Realistic human features, consistent cool bright directional daylight, documentary editorial corporate photography. Distinct subjects for every photo. Make contact sheet geometry exact for cropping.
 
 </details>
+
+## Deploy to GoDaddy cPanel with Laravel
+
+Use Linux Web Hosting (cPanel) with PHP 8.3 or newer. See [GoDaddy's PHP settings](https://www.godaddy.com/help/view-or-change-the-php-version-for-my-web-hosting-cpanel-16090) and [Laravel's PHP requirements](https://laravel.com/docs/13.x/deployment).
+
+1. Set the production frontend variables above in the repository's `.env.local`. Run `npm ci` and `npm run build` on your development machine. This builds the existing frontend and stages it inside `laravel/`. GoDaddy only needs PHP at runtime.
+2. Inside `laravel/`, run `composer install --no-dev --optimize-autoloader`. Copy `.env.example` to `.env`, set `APP_URL` to the same HTTPS origin as `VITE_SITE_URL`, and set `DAKA_SUPABASE_URL` and `DAKA_SUPABASE_PUBLISHABLE_KEY` to the corresponding frontend values. Run `php artisan key:generate`. Use the publishable key for the Laravel lookups.
+3. Upload the assembled `laravel/` directory, including `vendor/`, `storage/pages/`, and the hidden `public/.htaccess`. Point the domain's document root to `laravel/public`. Ensure PHP can write to `storage` and `bootstrap/cache`. For a primary domain with a fixed `public_html`, keep the Laravel directory outside it, copy only the contents of `laravel/public` into `public_html`, and adjust both bootstrap paths in the copied `index.php` to point to the private Laravel directory.
+4. Add the production origin to the existing Supabase function and Turnstile configuration. Check the home page, a direct career URL, admin sign-in, contact submission, and `/sitemap.xml`.
+
+Laravel checks the current public career record and returns the corresponding HTTP status. React renders the career details and job structured data in the browser. The sitemap still includes live published jobs. Existing Supabase data and authorization remain in use.
+
+To preview the Laravel build locally, run `php artisan serve` from the repository root after building and installing dependencies.

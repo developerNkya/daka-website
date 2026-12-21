@@ -40,7 +40,7 @@ if (path === '/admin/preview') {
     pages[key](),
   ]).then(([, , { default: Component }]) => {
     const app = <BrowserRouter><App initialPage={{ key, Component }} pageProps={pageProps} /></BrowserRouter>
-    if (data && pageProps.initialPath === path) hydrateRoot(root, app)
+    if (data && root.firstElementChild && pageProps.initialPath === path) hydrateRoot(root, app)
     else createRoot(root).render(app)
   })
 }

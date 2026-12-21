@@ -6,3 +6,15 @@ server-dist/
 playwright-report/
 test-results/
 .vercel/
+
+/laravel/vendor/
+/laravel/bootstrap/cache/*.php
+/laravel/storage/pages/
+/laravel/public/assets/
+/laravel/public/media/
+/laravel/public/daka/
+/laravel/public/robots.txt
+/laravel/storage/framework/*/*
+/laravel/storage/logs/*
+!/laravel/storage/framework/*/.gitkeep
+!/laravel/storage/logs/.gitkeep
