@@ -2,10 +2,9 @@
 
 namespace App;
 
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\RequestException;
+use Illuminate\Database\QueryException;
+use App\Models\Career;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Http;
 
 final class Website
 {
@@ -36,8 +35,8 @@ final class Website
             return $this->page('404');
         }
         try {
-            $job = $this->jobs(['slug' => "eq.{$slug}", 'limit' => 1])[0] ?? null;
-        } catch (ConnectionException | RequestException) {
+            $job = Career::visible()->where('slug', $slug)->first()?->publicRecord();
+        } catch (QueryException) {
             $job = 'unavailable';
         }
 
@@ -64,7 +63,7 @@ final class Website
             $entries = [];
             if ($origin !== '') {
                 for ($offset = 0; ; $offset += 100) {
-                    $jobs = $this->jobs(['select' => 'slug', 'limit' => 100, 'offset' => $offset]);
+                    $jobs = Career::visible()->orderBy('id')->offset($offset)->limit(100)->get(['slug'])->toArray();
                     foreach ($jobs as $job) {
                         $url = htmlspecialchars($origin.'/careers/'.rawurlencode($job['slug']), ENT_XML1 | ENT_QUOTES, 'UTF-8');
                         $entries[] = "<url><loc>{$url}</loc></url>";
@@ -74,29 +73,12 @@ final class Website
                     }
                 }
             }
-        } catch (ConnectionException | RequestException) {
+        } catch (QueryException) {
             return response('Sitemap temporarily unavailable.', 503, ['Cache-Control' => 'no-store']);
         }
 
         return response(str_replace('</urlset>', implode("\n", $entries).'</urlset>', $xml), 200,
             ['Content-Type' => 'application/xml; charset=utf-8']);
-    }
-
-    private function jobs(array $filters): array
-    {
-        $url = config('daka.supabase_url');
-        $key = config('daka.supabase_key');
-        if (!$url || !$key) {
-            return [];
-        }
-
-        return Http::acceptJson()->withHeaders(['apikey' => $key])->timeout(5)
-            ->get(rtrim($url, '/').'/rest/v1/career_opportunities', $filters + [
-                'status' => 'eq.published',
-                'published_at' => 'lte.'.now()->toISOString(),
-                'or' => '(application_deadline.is.null,application_deadline.gte.'.now('Africa/Dar_es_Salaam')->toDateString().')',
-                'order' => 'id.asc',
-            ])->throw()->json();
     }
 
     private function read(string $file): string

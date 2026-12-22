@@ -72,3 +72,41 @@ export async function databaseListings({ query, area, category, type, page = 1, 
     grid.removeAttribute('aria-busy')
   }
 }
+
+export async function databaseCareers(container) {
+  container.textContent = 'Loading vacancies…'
+  try {
+    const response = await fetch('/api/careers', { headers: { Accept: 'application/json' } })
+    if (!response.ok) throw Error('Careers could not be loaded.')
+    const records = await response.json()
+    if (!document.contains(container)) return
+    container.replaceChildren()
+    if (!records.length) {
+      container.textContent = 'There are no open vacancies at the moment. Please check back later.'
+    }
+    for (const career of records) {
+      const article = document.createElement('article')
+      article.className = 'solution-card'
+      const title = document.createElement('h3')
+      title.textContent = career.title
+      const meta = document.createElement('p')
+      meta.textContent = [career.department, career.location, career.employment_type].join(' · ')
+      const description = document.createElement('p')
+      description.textContent = career.short_description
+      const link = document.createElement('a')
+      link.className = 'btn btn-outline'
+      link.href = '/careers/'+encodeURIComponent(career.slug)
+      link.textContent = 'View vacancy'
+      article.append(title, meta, description, link)
+      container.append(article)
+    }
+  } catch {
+    if (!document.contains(container)) return
+    container.textContent = 'Vacancies could not be loaded. '
+    const retry = document.createElement('button')
+    retry.className = 'btn btn-outline'
+    retry.textContent = 'Try again'
+    retry.onclick = () => databaseCareers(container)
+    container.append(retry)
+  }
+}

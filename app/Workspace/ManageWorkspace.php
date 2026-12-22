@@ -13,7 +13,6 @@ final class ManageWorkspace
 {
     private function user(Request $request): User
     {
-        abort_if($request->session()->has('workspace_sample'), 403, 'Sign in with a registered account to save changes.');
         $user = Auth::user();
         abort_unless($user && $user->status === 'active', 401, 'Please sign in.');
 
@@ -85,6 +84,18 @@ final class ManageWorkspace
         }
 
         return response()->json(['message' => 'Listing saved for admin review.']);
+    }
+
+    public function closeListing(Request $request, string $id)
+    {
+        $user = $this->user($request);
+        $listing = Listing::findOrFail($id);
+        abort_unless($listing->user_id === $user->id, 403);
+        $listing->status = 'closed';
+        $listing->published_at = null;
+        $listing->save();
+
+        return response()->json(['message' => 'Listing closed and removed from public results.']);
     }
 
     public function review(Request $request, string $id)

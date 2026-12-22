@@ -34,6 +34,13 @@ final class DatabaseWorkspaceRepository implements WorkspaceRepository
             ['id' => 'enquiries', 'title' => 'Enquiries', 'records' => $enquiries],
         ];
         if ($admin) {
+            $sections[] = ['id' => 'careers', 'title' => 'Careers', 'records' =>
+                \App\Models\Career::latest()->get()->map(fn ($career) => [
+                    'id' => (string) $career->id, 'title' => $career->title,
+                    'description' => $career->description, 'status' => $career->status,
+                    'fields' => $career->only(['slug', 'department', 'location', 'employment_type', 'short_description',
+                        'responsibilities', 'qualifications', 'requirements', 'application_url', 'application_instructions', 'application_deadline']),
+                ])->all()];
             $sections[] = ['id' => 'accounts', 'title' => 'Accounts', 'records' =>
                 User::latest()->get()->map(fn ($item) => [
                     'id' => (string) $item->id, 'title' => $item->name, 'status' => $item->status,

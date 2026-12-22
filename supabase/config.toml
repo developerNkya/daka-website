@@ -1,9 +1,0 @@
-project_id = "daka-world"
-
-[auth]
-enable_signup = false
-
-[functions.contact-submit]
-verify_jwt = false
-entrypoint = "./functions/contact-submit/index.ts"
-import_map = "./functions/contact-submit/deno.json"

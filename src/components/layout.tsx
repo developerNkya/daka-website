@@ -12,7 +12,7 @@ export function Logo({ inverse = false }: { inverse?: boolean }) {
 }
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
-  return nav.map(({ href, label }) => <NavLink key={href} to={href} end={href === '/'} reloadDocument={href === '/' || href === '/about'} onClick={onNavigate}>{label}</NavLink>)
+  return <>{nav.map(({ href, label }) => <NavLink key={href} to={href} end={href === '/'} reloadDocument={href === '/' || href === '/about'} onClick={onNavigate}>{label}</NavLink>)}<a href="/workspace" onClick={onNavigate}>Sign in</a></>
 }
 
 function MobileMenu() {

@@ -11,7 +11,6 @@ function stylesheet(prefix) {
 }
 const legacyStyles = stylesheet('wght-') + stylesheet('main-')
 const publicStyles = stylesheet('public-')
-const adminStyles = stylesheet('admin-preview-')
 const withStyles = (html, links) => html.replace('</head>', `${links}</head>`)
 const publicPages = new Map([
   ['/', 'DaKa Fursa. Catch Opportunities.'],
@@ -43,7 +42,7 @@ await Promise.all([
     await writeFile(path === '/' ? 'dist/index.html' : `dist${path}.html`, html)
   }),
   render('/404', template).then(({ html }) => writeFile('dist/404.html', withStyles(html, legacyStyles))),
-  writeFile('dist/admin.html', withStyles(adminShell(template), legacyStyles + adminStyles)),
+  writeFile('dist/admin.html', withStyles(adminShell(template), legacyStyles)),
   ...[...publicPages.keys()].filter((path) => path !== '/' && !paths.includes(path))
     .map((path) => writeFile(`dist${path}.html`, publicShell(path))),
   writeFile('dist/robots.txt', robotsTXT()),

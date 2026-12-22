@@ -9,7 +9,7 @@ export type WorkspaceRecord = {
   image?: string | null
 }
 
-export function SaveForm({ action, csrf, children }: { action: string; csrf: string; children: ReactNode }) {
+export function SaveForm({ action, csrf, children, buttonLabel = 'Save' }: { action: string; csrf: string; children: ReactNode; buttonLabel?: string }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -36,12 +36,35 @@ export function SaveForm({ action, csrf, children }: { action: string; csrf: str
   return <form className="workspace-form" onSubmit={submit}>
     {children}
     {error && <p className="workspace-error" role="alert">{error}</p>}
-    <button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+    <button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : buttonLabel}</button>
   </form>
 }
 
-export function RecordActions({ section, record, admin, csrf, sample, account }: {
-  section: string; record?: WorkspaceRecord; admin: boolean; csrf: string; sample: boolean
+function CareerForm({ record, csrf }: { record?: WorkspaceRecord; csrf: string }) {
+  const fields = record?.fields ?? {}
+  return <SaveForm action={'/workspace/careers'+(record ? '/'+record.id : '')} csrf={csrf}>
+    <label>Title<input name="title" defaultValue={record?.title} required maxLength={160} /></label>
+    <label>URL slug<input name="slug" defaultValue={fields.slug ?? ''} required maxLength={100} pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="operations-coordinator" /></label>
+    <label>Department<input name="department" defaultValue={fields.department ?? ''} required maxLength={160} /></label>
+    <label>Location<input name="location" defaultValue={fields.location ?? ''} required maxLength={160} /></label>
+    <label>Employment type<select name="employment_type" defaultValue={fields.employment_type ?? 'Full-time'}>
+      {['Full-time', 'Part-time', 'Contract', 'Internship', 'Temporary', 'Volunteer'].map(value => <option key={value}>{value}</option>)}
+    </select></label>
+    <label>Short description<textarea name="short_description" defaultValue={fields.short_description ?? ''} required maxLength={400} /></label>
+    <label>Full description<textarea name="description" defaultValue={record?.description} required maxLength={12000} rows={5} /></label>
+    {['responsibilities', 'qualifications', 'requirements', 'application_instructions'].map(field => <label key={field}>
+      {field.replaceAll('_', ' ')} (optional)<textarea name={field} defaultValue={fields[field] ?? ''} maxLength={12000} />
+    </label>)}
+    <label>Application URL (HTTPS, optional)<input name="application_url" type="url" defaultValue={fields.application_url ?? ''} maxLength={2048} /></label>
+    <label>Closing date (optional)<input name="application_deadline" type="date" defaultValue={fields.application_deadline ?? ''} /></label>
+    <label>Status<select name="status" defaultValue={record?.status ?? 'draft'}>
+      {['draft', 'published', 'closed', 'archived'].map(value => <option key={value}>{value}</option>)}
+    </select></label>
+  </SaveForm>
+}
+
+export function RecordActions({ section, record, admin, csrf, account }: {
+  section: string; record?: WorkspaceRecord; admin: boolean; csrf: string
   account: { name: string; email?: string }
 }) {
   const fields = record?.fields ?? {}
@@ -54,8 +77,13 @@ export function RecordActions({ section, record, admin, csrf, sample, account }:
         <dt>{key.replaceAll('_', ' ')}</dt><dd>{value}</dd>
       </div>)}</dl>
     </div>}
-    {sample ? <p className="workspace-notice">This is a sample record. Sign in with a registered account to save changes.</p>
-    : listing && !admin ? <SaveForm key={record?.id ?? 'new'} action={`/workspace/listings${record ? '/'+record.id : ''}`} csrf={csrf}>
+    {listing && !admin && record && record.status !== 'closed' && <details className="workspace-close-listing">
+      <summary>Close this listing</summary>
+      <SaveForm action={'/workspace/close-listing/'+record.id} csrf={csrf} buttonLabel="Confirm closure">
+        <p>Close a sold or unavailable listing to remove it from public results.</p>
+      </SaveForm>
+    </details>}
+    {section === 'careers' && admin ? <CareerForm record={record} csrf={csrf} /> : listing && !admin ? <SaveForm key={record?.id ?? 'new'} action={`/workspace/listings${record ? '/'+record.id : ''}`} csrf={csrf}>
       <label>Title<input name="title" defaultValue={record?.title} required maxLength={160} /></label>
       <label>Description<textarea name="description" defaultValue={record?.description} required maxLength={4000} rows={4} /></label>
       <div className="workspace-form-pair">

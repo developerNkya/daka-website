@@ -12,21 +12,17 @@ final class WorkspaceController
 
     public function show(Request $request)
     {
-        $sampleId = app()->environment('local') ? $request->session()->get('workspace_sample', '') : '';
-        $samples = app(SampleWorkspaceRepository::class);
-        $sample = $sampleId ? $samples->findAccount($sampleId) : null;
         $user = \Illuminate\Support\Facades\Auth::user();
         if ($user && $user->status !== 'active') {
             \Illuminate\Support\Facades\Auth::logout();
             $request->session()->invalidate();
             $user = null;
         }
-        $account = $sample ?? $user?->account();
-        $sections = $account ? ($sample ? $samples->sectionsFor($sampleId) : $this->repository->sectionsFor($account['id'])) : [];
+        $account = $user?->account();
+        $sections = $account ? $this->repository->sectionsFor($account['id']) : [];
         $data = $account
-            ? ['account' => $account, 'sections' => $sections, 'sample' => (bool) $sample]
+            ? ['account' => $account, 'sections' => $sections]
             : [
-                'accounts' => app()->environment('local') ? $samples->previewAccounts() : [],
                 'roles' => DatabaseAccounts::ROLES,
                 'register' => $request->query('mode') === 'register',
                 'error' => $request->session()->get('workspace_error'),
@@ -38,7 +34,7 @@ final class WorkspaceController
         $json = json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR);
 
         return response(strtr(file_get_contents($path), [
-            '<!--app-head-->' => '<title>DaKa Workspace Preview</title>',
+            '<!--app-head-->' => '<title>DaKa Workspace</title>',
             '<!--app-data-->' => '<script id="workspace-data" type="application/json">'.$json.'</script>',
         ]), 200, ['Cache-Control' => 'no-store', 'X-Robots-Tag' => 'noindex, nofollow']);
     }
@@ -59,7 +55,7 @@ final class WorkspaceController
             return redirect('/workspace', 303)->with('workspace_error', 'The email or password is incorrect.');
         }
 
-        return $this->startSession($request, 'workspace_account', $account['id']);
+        return $this->startSession($request, $account['id']);
     }
 
     public function register(Request $request)
@@ -86,27 +82,15 @@ final class WorkspaceController
             return redirect('/workspace?mode=register', 303)->with('workspace_error', 'This email already has an account.');
         }
 
-        return $this->startSession($request, 'workspace_account', $account['id']);
+        return $this->startSession($request, $account['id']);
     }
 
-    public function preview(Request $request)
-    {
-        abort_unless(app()->environment('local'), 404);
-        $id = $request->input('account');
-        abort_unless(is_string($id) && app(SampleWorkspaceRepository::class)->findAccount($id), 422);
-        return $this->startSession($request, 'workspace_sample', $id);
-    }
-
-    private function startSession(Request $request, string $key, string $id)
+    private function startSession(Request $request, string $id)
     {
         $request->session()->invalidate();
         $request->session()->regenerateToken();
         \Illuminate\Support\Facades\Auth::logout();
-        if ($key === 'workspace_account') {
-            \Illuminate\Support\Facades\Auth::loginUsingId($id);
-        } else {
-            $request->session()->put($key, $id);
-        }
+        \Illuminate\Support\Facades\Auth::loginUsingId($id);
 
         return redirect('/workspace', 303);
     }

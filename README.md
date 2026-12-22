@@ -1,97 +1,91 @@
 # DaKa World
 
-A corporate website for DaKa World. The public site covers Home, About Us, Financial Hub, Careers and Contact. Administrators use `/admin/login` to manage opportunities and enquiries.
+Laravel serves the React website and workspace. MySQL stores accounts, listings, enquiries, and careers. Static page copy, service explanations, and design assets stay in code.
 
-## Local development
+## Local setup
 
-Use Node.js 22.12 or newer.
-
-```sh
-npm ci
-cp .env.example .env.local
-npm run dev
-```
-
-To run the PHP-hosted site on localhost, use PHP 8.3+ and Composer:
+Use PHP 8.3 or newer, Composer, Node 22.12 or newer, and MySQL/MariaDB.
 
 ```sh
 composer install
+npm ci
 cp .env.example .env
 php artisan key:generate
+```
+
+Set the root `.env` to `APP_ENV=local` and `APP_URL=http://localhost:8000`. For XAMPP, create the empty database in phpMyAdmin:
+
+```sql
+CREATE DATABASE IF NOT EXISTS daka_world
+CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+Configure the connection using your actual local credentials:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=daka_world
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+An empty password applies only if your local installation uses it. Finish setup:
+
+```sh
+php artisan migrate
 npm run build
 php artisan serve
 ```
 
-Open http://127.0.0.1:8000. After editing the frontend, run `npm run build` and refresh the page. Keep the Artisan server running.
+After frontend edits, run `npm run build` and refresh. Tables are managed through versioned migrations. Keep existing application keys when upgrading an installation.
 
-The public pages can be reviewed with an empty environment file. Careers show the empty state, the contact form reports that online submissions are unavailable, and the Financial Hub links to a registration enquiry.
-
-| Variable | Value |
-| --- | --- |
-| `VITE_SITE_URL` | Canonical HTTPS origin of the published website |
-| `VITE_SUPABASE_URL` | Supabase project URL |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
-| `VITE_FINANCIAL_HUB_URL` | Verified HTTPS registration URL for the separate Financial Hub portal |
-| `VITE_TURNSTILE_SITE_KEY` | Cloudflare Turnstile widget site key |
-| `VITE_CONTACT_EMAIL`, `VITE_CONTACT_PHONE`, `VITE_CONTACT_ADDRESS`, `VITE_LINKEDIN_URL` | Optional verified public company details |
-
-Every `VITE_` variable is public. Keep the Supabase service key, Turnstile secret and rate-limit secret in Supabase.
-
-## Supabase setup
-
-1. Create or select a Supabase project. In Authentication settings, disable public sign-ups.
-2. Link the Supabase CLI to the project and apply the database migration.
-3. Create a Cloudflare Turnstile widget for the website hostname. Set the widget site key in the frontend and its secret in Supabase.
-4. Set `CONTACT_ALLOWED_ORIGINS` to the comma-separated origins authorised to submit enquiries. Include the scheme and any port. Omit paths and trailing slashes. Set `CONTACT_RATE_SECRET` to a randomly generated value of at least 32 characters.
-5. Deploy the `contact-submit` function. The repository config enables anonymous invocation. The function checks the request origin, validates the submission and verifies Turnstile before calling a service-only Postgres function. The database enforces atomic email, network and overall rate limits. Network limits apply when the gateway provides the client IP.
+## Administration
 
 ```sh
-supabase link --project-ref YOUR_PROJECT_REF
-supabase db push
-supabase secrets set --env-file /path/to/private-edge-secrets.env
-supabase functions deploy contact-submit
+php artisan daka:create-admin
 ```
 
-The hosted Edge Function uses the named Supabase secret key `default` when available, with support for the platform's legacy service role key. See [Supabase Edge Function authentication](https://supabase.com/docs/guides/functions/auth) and [Cloudflare Turnstile server-side validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/).
+The command prompts for administrator details and password. Sign in at `/workspace`. Public registration creates customer accounts. Administrators manage listings, enquiries, accounts, and careers. Customers see their own listings and enquiries. Admin replies appear in the customer enquiry history. Email delivery and password recovery are not configured.
 
-### Provision an administrator
+Career draft, closed, archived, future publication, and expired deadline records are excluded from public pages, public APIs, and the sitemap. The admin career form controls publication and closing dates. The `/careers` page, `/#careers`, and `/careers/{slug}` use the same careers table.
 
-Create a user through the Supabase Authentication dashboard. Confirm the email and set the initial credentials securely. Provision the administrator profile in the Supabase SQL editor using that user's Auth ID.
+The Local and Digital Marketplace use `/api/listings`. Only published listings from active accounts appear publicly. Creating or editing a listing requires admin review. Photos support JPG, PNG, and WebP up to 2 MB. Uploaded files live under `public/uploads/listings/` and their paths are stored in MySQL.
 
-```sql
-insert into public.profiles (id, full_name, role)
-values ('AUTH_USER_UUID', 'Administrator name', 'admin')
-on conflict (id) do update
-set full_name = excluded.full_name, role = excluded.role;
+Public enquiry forms and the customer dashboard save to the enquiries table. Guest enquiries store the supplied contact details. Signed-in enquiries link to the current user's account. Database permissions, validation, CSRF checks, and submission limits run in Laravel.
+
+## Public settings
+
+`VITE_SITE_URL` sets the build-time canonical origin. Use the same HTTPS origin in `APP_URL`. Optional frontend settings are `VITE_FINANCIAL_HUB_URL`, `VITE_CONTACT_EMAIL`, `VITE_CONTACT_PHONE`, `VITE_CONTACT_ADDRESS`, and `VITE_LINKEDIN_URL`. Every `VITE_` value is public.
+
+## Deployment to PHP hosting
+
+Set production database credentials in the root `.env`, along with `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, and `SESSION_SECURE_COOKIE=true` for HTTPS. Install Composer dependencies, build the frontend, and apply migrations:
+
+```sh
+composer install --no-dev --optimize-autoloader
+npm ci
+npm run build
+php artisan config:clear
+php artisan migrate --force
 ```
 
-The administrator can sign in at `/admin/login`. To revoke access, set the user's `profiles.role` to `member`. The database evaluates the role on each protected operation. Only eligible published jobs are public. Deadlines remain open through the indicated date in Dar es Salaam time. For `JobPosting` eligibility, enter an explicit Tanzanian location such as `Dar es Salaam, Tanzania` and include application instructions or an HTTPS application URL.
+Back up the database and `public/uploads/` before upgrading. PHP needs write access to `storage/`, `bootstrap/cache/`, and `public/uploads/`. Node is needed on the build machine only.
 
-## Deploy to Vercel
+When possible, set the document root to the project's `public/` directory. For Apache hosting with a fixed `public_html`, upload the project deployment files into `public_html`, including both root `index.php` and `.htaccess`, plus the entire `public/` directory and its `.htaccess`. The root rules route requests through the public entry point and block private files. They require Apache 2.4, mod_rewrite, and rewrite overrides.
 
-1. Import the repository as a Vite project and set the frontend environment variables for the appropriate deployment environment. Set `VITE_SITE_URL` to the final production origin.
-2. Deploy. `npm run build` creates the static site in `dist` and the public rendering bundle in `server-dist`. Vercel serves a job detail page and its metadata from the current public database record, and builds the sitemap from eligible jobs. A closed or missing job returns a 404.
-3. Verify the production contact origin, Turnstile hostname, Financial Hub registration URL and administrator permissions. Review the privacy and terms copy and confirm the company contact details before publication.
-
-The static public pages, footer legal pages, robots file and fallback sitemap are prerendered at build time. The Vite preview serves those static outputs. Vercel provides live server rendering for job details and the dynamic sitemap. See [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite) and [Vercel rewrites](https://vercel.com/docs/routing/rewrites).
+For a separate private checkout at `~/repositories/daka-website`, copy public contents beside the root entry point in `public_html`. The root entry point supports that path. Confirm private dotfiles return 403 before using production credentials. Test the public pages, account registration, listing review, enquiry reply, and careers on the live server.
 
 ## Verification
 
 ```sh
-npm run typecheck
 npm run lint
 npm test
-npx playwright install chromium --only-shell
 npm run test:e2e
-npm run build
-npm run preview
 ```
 
-The database suite applies the migration in embedded Postgres and checks career visibility, administrative privileges, enquiry privacy and the rate limit. The browser suite uses deterministic Supabase and Turnstile responses. It checks layouts at 320, 375, 390, 430, 768, 1024, 1440 and 1920 pixels, as well as keyboard navigation, filtering, form submission and dashboard workflows. `supabase/tests/policies.sql` can also run in a transaction against a local Supabase project after the migration.
-
-## Visual assets
-
-The logo and mark were extracted from the supplied DaKa artwork because a separate brand file was unavailable. The photographs in [public/media](public/media) were created with the built-in image generation tool and exported as local responsive WebP files. The image generation prompts are recorded below.
+Browser tests build the frontend and start Laravel with an isolated temporary SQLite database. They verify public career visibility, admin career changes, customer access restrictions, enquiry persistence, and phone/desktop layouts. Tests do not use the configured application database.
 
 <details>
 <summary>Image generation prompts</summary>
@@ -114,73 +108,16 @@ Use case photorealistic-natural. A wide 3:2 contact sheet of precisely four full
 
 </details>
 
-## Deploy to PHP hosting
+## Installation without a server terminal
 
-Use PHP 8.3 or newer. Set the production values in the root `.env`, including `APP_ENV=production`, `APP_DEBUG=false`, and the production HTTPS origin in both `APP_URL` and `VITE_SITE_URL`. Configure the existing Supabase variables as needed.
+Build and install Composer dependencies locally before uploading. Keep your existing online APP_KEY when upgrading. Upload the PHP app, vendor directory, prepared public assets, and storage/pages. Avoid uploading local sessions, logs, cached config, test files, or local account data.
 
-```sh
-composer install --no-dev --optimize-autoloader
-php artisan key:generate
-npm ci
-npm run build
-```
+1. Create a database and database user in the hosting control panel. Open that database in phpMyAdmin.
+2. For a new empty database, import `database/sql/daka_world_schema.sql`. It creates the schema and Laravel migration history, with no customer data. Do not import this initial schema over an existing populated database.
+3. Set online database credentials and the correct APP_URL in the server `.env`. Use APP_ENV=production, APP_DEBUG=false, and SESSION_SECURE_COOKIE=true on HTTPS. Do not upload a local bootstrap/cache/config.php.
+4. Register your own account through the online website. In phpMyAdmin, edit `database/sql/promote_admin.sql` to use that exact registered email, then run it. Sign out and sign in again to see the admin workspace. No password hashes need copying or manual creation.
+5. Ensure PHP can write storage, bootstrap/cache, and public/uploads. Verify public browsing, registration, listing approval and closure, enquiries, and careers through the browser.
 
-If you already have a production `APP_KEY`, keep it and skip key generation. PHP must be able to write to `storage/` and `bootstrap/cache/`.
+Future schema changes should remain versioned migrations, with a corresponding upgrade SQL script for hosting without terminal access. The initial SQL export can be regenerated locally after migrations with `php scripts/export-schema.php`.
 
-When the host lets you set the document root, point it at this project's `public/` directory. On Apache hosting with a fixed `public_html/`, upload the deployment files directly into `public_html/`, including the root `.htaccess` and the entire `public/` directory with its own `.htaccess`. The root rewrite requires Apache 2.4 with `mod_rewrite` enabled and rewrite overrides allowed. It routes requests through `public/` and blocks direct access to private files.
-
-Upload `.env`, `.htaccess`, `index.php`, `artisan`, `composer.json`, `composer.lock`, `app/`, `bootstrap/`, `config/`, `routes/`, `storage/`, `vendor/`, and `public/`. The React source and Node dependencies are only needed on the machine that builds the site.
-
-Before entering production credentials on a fixed document root, verify that a harmless temporary dotfile at the root returns HTTP 403, then remove it. Verify that the home page and a direct link such as `/about` both load, including their scripts and images.
-
-For local development, use `php artisan serve` from the project root. After frontend edits, run `npm run build` and refresh.
-
-## Local workspace preview
-
-With `APP_ENV=local`, generate an application key if needed, run `npm run build`, and start `php artisan serve`. Select **Sign in** in the homepage header or open `/workspace` directly.
-
-Registration and sign-in use the MySQL users table and Laravel sessions. Old file-based preview accounts must register again. Customer dashboards show only their own listings and enquiries. Administrators review listings, answer enquiries, and activate or suspend customer accounts. Profile updates save to MySQL.
-
-Create the administrator with a prompted password:
-
-```sh
-php artisan daka:create-admin
-```
-
-Public marketplace results come from published listings owned by active users. Submitting or editing a listing puts it into pending review. Uploaded listing photos support JPG, PNG, and WebP up to 2 MB and are stored under `public/uploads/listings/`. Back up both the database and uploaded photos. On split-folder hosting, the root entry point must point to the actual public directory so uploads land in the served folder.
-
-Enquiry forms accept guest submissions and associate signed-in submissions with their account. Admin replies are saved in the customer dashboard. Email delivery is not configured, so guests need manual follow-up using their submitted contact details.
-
-The sample account picker is available only in the local environment and is read-only. Production uses registered MySQL accounts. Password recovery and email verification have not been added to the reduced scope.
-
-The reduced dashboard scope uses a shared customer workspace for all public roles, with listings, enquiries, and profile. Administrator pages cover listings, enquiries, accounts, and profile. Advanced role-specific workflows are excluded from this version.
-
-## XAMPP MySQL setup with migrations
-
-Start MySQL in XAMPP. In phpMyAdmin's SQL tab, create the empty database:
-
-```sql
-CREATE DATABASE IF NOT EXISTS daka_world
-CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
-
-Set these values in the root `.env`, using your XAMPP MySQL port and credentials:
-
-```dotenv
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=daka_world
-DB_USERNAME=root
-DB_PASSWORD=
-```
-
-An empty root password applies only if your local XAMPP installation uses it. Then run from the project root:
-
-```sh
-php artisan config:clear
-php artisan migrate
-php artisan migrate:status
-```
-
-The four versioned migrations create users, listings, enquiries, and password reset tokens. Laravel also creates its migration history table. Future schema changes belong in new migrations. The workspace authentication and record repository use these tables directly.
+Contact information is currently labelled as sample data. Replace VITE_CONTACT_EMAIL, VITE_CONTACT_PHONE, and VITE_CONTACT_ADDRESS with real values and rebuild before handover. Current policy wording describes the implemented data flow, with the [PDPC website privacy-notice guidance](https://www.pdpc.go.tz/media/media/Privacy_Notice__for_Websites-_PDPC_F7PJVT9.pdf) used as a reference for its structure.

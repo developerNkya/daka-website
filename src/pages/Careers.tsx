@@ -4,7 +4,7 @@ import { employmentTypes, filterCareers, formatDeadline } from '../../shared/car
 import type { CareerSummary } from '../../shared/careers'
 import { Banner, Button, Hero, PhotoCard, Reveal, SectionTitle } from '../components/ui'
 import { photos } from '../config/media'
-import { getCareers, supabase } from '../lib/backend'
+import { getCareers } from '../lib/backend'
 
 const culture = [
   { title: 'Meaningful work', description: 'Contribute to solutions that create real opportunities and positive impact.', image: photos.work },
@@ -15,14 +15,13 @@ const culture = [
 type Listings = { status: 'loading' | 'error' } | { status: 'ready'; items: CareerSummary[] }
 
 function Opportunities() {
-  const [listings, setListings] = useState<Listings>(supabase ? { status: 'loading' } : { status: 'ready', items: [] })
+  const [listings, setListings] = useState<Listings>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
   const [keyword, setKeyword] = useState('')
   const [department, setDepartment] = useState('')
   const [employment, setEmployment] = useState('')
 
   useEffect(() => {
-    if (!supabase) return
     const controller = new AbortController()
     void getCareers(controller.signal).then(
       (items) => { if (!controller.signal.aborted) setListings({ status: 'ready', items }) },

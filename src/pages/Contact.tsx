@@ -1,15 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useLocation } from 'react-router-dom'
-import { contactSchema, subjectSchema, subjects } from '../../supabase/functions/_shared/contact'
-import type { ContactInput, ContactValues } from '../../supabase/functions/_shared/contact'
-import { TurnstileWidget } from '../components/turnstile'
+import { contactSchema, subjectSchema, subjects } from '../../shared/contact'
+import type { ContactInput, ContactValues } from '../../shared/contact'
 import { Banner, Button, Hero, SectionTitle, enquiryLink } from '../components/ui'
 import { photos } from '../config/media'
 import { site } from '../config/site'
-import { supabase } from '../lib/backend'
 
 const defaults: ContactInput = { full_name: '', email: '', phone: '', subject: '', message: '', consent: false, website: '' }
 
@@ -21,16 +19,13 @@ const fields = [
 
 function ContactForm() {
   const location = useLocation()
-  const [token, setToken] = useState('')
-  const attempt = useRef<{ payload: string; id: string } | null>(null)
-  const [resetKey, setResetKey] = useState(0)
   const [feedback, setFeedback] = useState<{ success: boolean; text: string }>()
   const { register, handleSubmit, setValue, getValues, reset, formState: { errors, isSubmitting } } = useForm<ContactInput, unknown, ContactValues>({
     resolver: zodResolver(contactSchema), defaultValues: defaults,
   })
   const [database, setDatabase] = useState(false)
   useEffect(() => { setDatabase(Boolean(document.querySelector('meta[name="daka-workspace"]'))) }, [])
-  const canSubmit = database || Boolean(supabase && site.turnstileKey)
+  const canSubmit = database
 
   useEffect(() => {
     const query = new URLSearchParams(location.search)
@@ -59,41 +54,6 @@ function ContactForm() {
         setFeedback({ success: false, text: error instanceof Error ? error.message : 'Connection unavailable. Please try again.' })
       }
       return
-    }
-    if (!supabase || !site.turnstileKey) {
-      setFeedback({ success: false, text: 'Online submissions are currently unavailable. Please try again later.' })
-      return
-    }
-    if (!token) {
-      setFeedback({ success: false, text: 'Complete the verification before sending your message.' })
-      return
-    }
-    setFeedback(undefined)
-    try {
-      const payload = JSON.stringify(data)
-      if (attempt.current?.payload !== payload) attempt.current = { payload, id: crypto.randomUUID() }
-      const { error } = await supabase.functions.invoke('contact-submit', {
-        body: { ...data, request_id: attempt.current.id, captcha: token },
-      })
-      if (error) {
-        const response = error.context as Response | undefined
-        if (response?.status === 429) {
-          setFeedback({ success: false, text: 'Too many messages have been sent. Please try again later.' })
-        } else if (response?.status === 403) {
-          setFeedback({ success: false, text: 'Verification expired. Please complete it again.' })
-        } else {
-          setFeedback({ success: false, text: 'We couldn’t send your message. Please try again.' })
-        }
-        return
-      }
-      attempt.current = null
-      reset(defaults)
-      setFeedback({ success: true, text: 'Message received. Thank you for getting in touch with DaKa World.' })
-    } catch {
-      setFeedback({ success: false, text: 'We couldn’t send your message. Please try again.' })
-    } finally {
-      setToken('')
-      setResetKey((value) => value + 1)
     }
   }
 
@@ -128,7 +88,6 @@ function ContactForm() {
         </div>
         {errors.consent && <p className="field-error" id="consent-error">{errors.consent.message}</p>}
       </div>
-      {canSubmit && !database && <TurnstileWidget siteKey={site.turnstileKey} onToken={setToken} resetKey={resetKey} />}
       <button type="submit" className="button button--primary" disabled={isSubmitting}>
         {isSubmitting ? <><span className="spinner" /> Sending message…</> : <>Send message <ArrowRight size={18} aria-hidden="true" /></>}
       </button>
@@ -144,6 +103,7 @@ export default function Contact() {
     <div className="section container contact-grid">
       <section>
         <SectionTitle title="Get in touch" />
+        {site.sampleContactDetails && <p className="form-notice">Sample contact details — please use the enquiry form.</p>}
         <dl className="contact-list">
           <div><dt><span className="icon-tile"><MapPin aria-hidden="true" /></span>Location</dt><dd>{site.contactAddress || site.location}</dd></div>
           <div><dt><span className="icon-tile"><Mail aria-hidden="true" /></span>Email</dt><dd>{site.contactEmail ? <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> : 'To be confirmed'}</dd></div>

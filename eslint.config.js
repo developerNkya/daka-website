@@ -29,8 +29,4 @@ export default ts.config(
     files: ['scripts/**/*.mjs', 'api/**/*.js', '*.config.js'],
     languageOptions: { globals: globals.node },
   },
-  {
-    files: ['supabase/functions/**/*.ts'],
-    languageOptions: { globals: { ...globals.browser, Deno: 'readonly' } },
-  },
 )

@@ -1,1 +1,0 @@
-import{i as e,x as t}from"./index-DuLX6FJG.js";var n=t();function r(){return n.jsxs(`section`,{className:`section container simple-page`,children:[n.jsx(`h1`,{children:`Page not found`}),n.jsx(`p`,{children:`Check the address or return to the DaKa World homepage.`}),n.jsx(e,{to:`/`,icon:`right`,children:`Back to Home`})]})}export{r as default};

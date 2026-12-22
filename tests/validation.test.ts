@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { careerSchema, filterCareers, tanzaniaDate } from '../shared/careers'
 import type { CareerSummary } from '../shared/careers'
-import { contactRequestSchema, contactSchema } from '../supabase/functions/_shared/contact'
+import { contactSchema } from '../shared/contact'
 
 const contact = {
   full_name: '  Asha M.  ', email: ' asha@example.test ', phone: '+255 000 000 000',
@@ -17,7 +17,7 @@ const career = {
 }
 const listing: CareerSummary = { ...career, id: 'job-1' }
 
-test('validates and normalises enquiries for both frontend and edge', () => {
+test('validates and normalises enquiries for the contact form', () => {
   assert.equal(contactSchema.parse(contact).full_name, 'Asha M.')
   assert.equal(contactSchema.parse(contact).email, 'asha@example.test')
   assert.equal(contactSchema.safeParse({ ...contact, phone: '' }).success, true)
@@ -25,10 +25,7 @@ test('validates and normalises enquiries for both frontend and edge', () => {
     { consent: false }, { website: 'bot' }, { email: 'not-an-email' },
     { phone: 'secret-text' }, { subject: 'Other' }, { message: 'short' },
   ]) assert.equal(contactSchema.safeParse({ ...contact, ...fields }).success, false)
-  const request = { ...contact, request_id: crypto.randomUUID(), captcha: 'challenge-response' }
-  assert.equal(contactRequestSchema.safeParse(request).success, true)
-  assert.equal(contactRequestSchema.safeParse({ ...request, status: 'resolved' }).success, false)
-  assert.equal(contactRequestSchema.safeParse({ ...request, captcha: '' }).success, false)
+
 })
 
 test('job validation enforces HTTPS links, slugs and calendar dates', () => {

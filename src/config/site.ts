@@ -14,11 +14,11 @@ export const site = {
   description: 'Connecting people, businesses and institutions to opportunities, markets and growth.',
   origin: httpsUrl(import.meta.env.VITE_SITE_URL).replace(/\/$/, ''),
   financialHub: httpsUrl(import.meta.env.VITE_FINANCIAL_HUB_URL),
-  contactEmail: import.meta.env.VITE_CONTACT_EMAIL?.trim() || '',
-  contactPhone: import.meta.env.VITE_CONTACT_PHONE?.trim() || '',
-  contactAddress: import.meta.env.VITE_CONTACT_ADDRESS?.trim() || '',
+  contactEmail: import.meta.env.VITE_CONTACT_EMAIL?.trim() || 'info@example.invalid',
+  contactPhone: import.meta.env.VITE_CONTACT_PHONE?.trim() || '+255 000 000 000',
+  contactAddress: import.meta.env.VITE_CONTACT_ADDRESS?.trim() || 'Dar es Salaam, Tanzania',
+  sampleContactDetails: !import.meta.env.VITE_CONTACT_EMAIL?.trim() || !import.meta.env.VITE_CONTACT_PHONE?.trim() || !import.meta.env.VITE_CONTACT_ADDRESS?.trim(),
   linkedin: httpsUrl(import.meta.env.VITE_LINKEDIN_URL),
-  turnstileKey: import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim() || '',
 }
 
 export const nav = [

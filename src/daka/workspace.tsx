@@ -8,12 +8,12 @@ import './workspace.css'
 type Account = { id: string; role: string; name: string; organisation: string; email?: string }
 type Section = { id: string; title: string; records: WorkspaceRecord[] }
 type Preview = { csrf: string } & (
-  | { accounts: Account[]; roles: Record<string, string>; register: boolean; error?: string }
-  | { account: Account; sections: Section[]; sample: boolean }
+  | { roles: Record<string, string>; register: boolean; error?: string }
+  | { account: Account; sections: Section[] }
 )
 
 const icons = {
-  'my-listings': Layers, enquiries: Mail, listings: Layers, accounts: Building2,
+  'my-listings': Layers, enquiries: Mail, listings: Layers, accounts: Building2, careers: FileText,
 }
 
 function SectionIcon({ id }: { id: string }) {
@@ -48,7 +48,7 @@ function Brand() {
   return <a className="brand" href="/"><img src="/media/daka-world-transparent.png" alt="DaKa World" width="900" height="140" /></a>
 }
 
-function Dashboard({ account, sections, csrf, sample }: { account: Account; sections: Section[]; csrf: string; sample: boolean }) {
+function Dashboard({ account, sections, csrf }: { account: Account; sections: Section[]; csrf: string }) {
   const [detail, setDetail] = useState<{ section: Section; record?: WorkspaceRecord }>()
   const detailDialog = useRef<HTMLDialogElement>(null)
   const [notice] = useState(() => {
@@ -134,20 +134,19 @@ function Dashboard({ account, sections, csrf, sample }: { account: Account; sect
       {notice && <p className="workspace-notice" role="status">{notice}</p>}
       <header className="workspace-heading"><h1>{term ? 'Search results' : title}</h1>
         <p>{term ? `Results for “${query.trim()}”` : !section && !profile ? (account.role === 'Administrator' ? 'Manage accounts, listings, and enquiries.' : customerDescription) : account.organisation || account.name}</p>
-        {sample && <span className="workspace-sample">Sample account</span>}
       </header>
-      {!sample && section && ['my-listings', 'enquiries'].includes(section.id) && <div className="workspace-toolbar">
-        <button className="btn btn-primary" onClick={() => open(section)}>{section.id === 'enquiries' ? 'New enquiry' : 'New listing'}</button>
+      {section && ['my-listings', 'enquiries', 'careers'].includes(section.id) && <div className="workspace-toolbar">
+        <button className="btn btn-primary" onClick={() => open(section)}>{section.id === 'enquiries' ? 'New enquiry' : section.id === 'careers' ? 'New career' : 'New listing'}</button>
       </div>}
       {term ? <div className="workspace-panels">{results.length ? results.map(item => <RecordPanel key={item.id} section={item} />) : <p role="status">No matching records.</p>}</div>
       : section ? <RecordPanel section={section} />
       : profile ? <div className="workspace-panel">
         <h2 className="workspace-profile-title">Your profile</h2>
         <p>{account.email} · {account.role}</p>
-        {sample ? <p>{account.name} · {account.organisation}</p> : <SaveForm action="/workspace/profile" csrf={csrf}>
+        <SaveForm action="/workspace/profile" csrf={csrf}>
           <label>Name<input name="name" defaultValue={account.name} required maxLength={100} /></label>
           <label>Organisation (optional)<input name="organisation" defaultValue={account.organisation} maxLength={120} /></label>
-        </SaveForm>}
+        </SaveForm>
       </div> : <>
         {account.role !== 'Administrator' && <a href="/local" className="workspace-city"><strong>Explore the Local Marketplace</strong><ArrowRight size={20} aria-hidden="true" /></a>}
         <div className="workspace-stats">
@@ -159,16 +158,16 @@ function Dashboard({ account, sections, csrf, sample }: { account: Account; sect
   </div>
   <dialog ref={detailDialog} className="workspace-detail-dialog" aria-labelledby="workspace-detail-title" onClick={event => { if (event.target === event.currentTarget) detailDialog.current?.close() }}>
     <div className="workspace-detail-header">
-      <h2 id="workspace-detail-title">{detail?.record?.title ?? (detail?.section.id === 'enquiries' ? 'New enquiry' : 'New listing')}</h2>
+      <h2 id="workspace-detail-title">{detail?.record?.title ?? (detail?.section.id === 'enquiries' ? 'New enquiry' : detail?.section.id === 'careers' ? 'New career' : 'New listing')}</h2>
       <button type="button" className="workspace-menu-button" aria-label="Close details" onClick={() => detailDialog.current?.close()}><X size={22} /></button>
     </div>
     {detail && <RecordActions key={detail.section.id+':'+(detail.record?.id ?? detail.record?.title ?? 'new')} section={detail.section.id} record={detail.record}
-      admin={account.role === 'Administrator'} csrf={csrf} sample={sample} account={account} />}
+      admin={account.role === 'Administrator'} csrf={csrf} account={account} />}
   </dialog>
   </RecordContext.Provider>
 }
 
-function AccountEntry({ accounts, roles, register, error, csrf }: Extract<Preview, { accounts: Account[] }>) {
+function AccountEntry({ roles, register, error, csrf }: Extract<Preview, { roles: Record<string, string> }>) {
   const [visible, setVisible] = useState(false)
   const [business, setBusiness] = useState(false)
   return <main className={`workspace-access${register ? ' workspace-access--register' : ''}`}>
@@ -209,16 +208,7 @@ function AccountEntry({ accounts, roles, register, error, csrf }: Extract<Previe
         <button className="btn btn-primary">{register ? 'Create account' : 'Sign in'}</button>
       </form>
       <p className="workspace-mode"><a href={register ? '/workspace' : '/workspace?mode=register'}>{register ? 'Already have an account? Sign in' : 'Create an account'}</a></p>
-      {accounts.length > 0 && <details className="workspace-preview">
-        <summary>Try a sample account</summary>
-        <form action="/workspace/preview" method="post" className="workspace-form">
-          <input type="hidden" name="_token" value={csrf} />
-          <label>Sample account<select name="account">
-            {accounts.map(account => <option key={account.id} value={account.id}>{account.role}</option>)}
-          </select></label>
-          <button className="btn btn-outline">Open sample workspace</button>
-        </form>
-      </details>}
+
     </div>
   </main>
 }
