@@ -2,7 +2,7 @@ DirectoryIndex index.php
 RewriteEngine On
 
 RewriteRule (^|/)\. - [F]
-RewriteRule ^(?:app|bootstrap|config|database|resources|routes|storage|vendor|src|shared|scripts|supabase|tests|dist|server-dist|node_modules)(?:/|$) - [F,NC]
+RewriteRule ^(?:app|bootstrap|config|resources|routes|storage|vendor|src|shared|scripts|api|supabase|tests|dist|server-dist|node_modules)(?:/|$) - [F,NC]
 RewriteRule ^(?:composer\.(?:json|lock)|package(?:-lock)?\.json|artisan|README\.md)$ - [F,NC]
 
 # Serve assets from public/ in the full project layout.
@@ -11,6 +11,13 @@ RewriteRule ^(.+)$ public/$1 [END]
 
 # Also support compiled assets uploaded directly beside index.php.
 RewriteCond %{REQUEST_FILENAME} -f
-RewriteRule ^(?:assets/|media/|daka/|uploads/listings/|robots\.txt$|index\.php$) - [END]
+RewriteRule ^(?:assets/|media/|daka/|robots\.txt$|index\.php$) - [END]
 
 RewriteRule ^ index.php [END]
+
+# php -- BEGIN cPanel-generated handler, do not edit
+# Set the “ea-php83” package as the default “PHP” programming language.
+<IfModule mime_module>
+  AddHandler application/x-httpd-ea-php83 .php .php8 .phtml
+</IfModule>
+# php -- END cPanel-generated handler, do not edit
