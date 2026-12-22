@@ -19,6 +19,7 @@ if (path === '/workspace' && document.getElementById('workspace-data')) {
   document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex, nofollow">')
   window.location.replace('/workspace')
 } else if (redesignRoutes.has(path)) {
+  root.classList.add('public-render-pending')
   void import('./daka/public.js').then(({ mountPublic }) => {
     root.innerHTML = `
       <a class="skip" href="#main-content">Skip to main content</a>
@@ -28,8 +29,10 @@ if (path === '/workspace' && document.getElementById('workspace-data')) {
       <dialog id="enquiry-dialog" aria-labelledby="enquiry-title"></dialog>
     `
     mountPublic()
+    root.classList.remove('public-render-pending')
   }).catch(() => {
     // Keep the server-rendered page visible if a deployment asset is unavailable.
+    root.classList.remove('public-render-pending')
     void import('./styles/main.css')
   })
 } else {

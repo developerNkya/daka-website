@@ -720,6 +720,7 @@ body { background: #f7f9f8; }
 @font-face { font-family: 'DaKa Space'; src: url('../daka/assets/font-4.ttf') format('truetype'); font-weight: 700 900; font-display: swap; }
 
 body { font-family: 'DaKa Manrope', Arial, sans-serif; color: #102a37; }
+#root.public-render-pending { visibility: hidden; }
 h1, h2, h3 { font-family: 'DaKa Space', 'DaKa Manrope', sans-serif; line-height: 1.08; }
 .container { width: min(1320px, calc(100% - 104px)); }
 .site-header { background: #fffffffa; border-bottom: 1px solid #e4eae6; }
