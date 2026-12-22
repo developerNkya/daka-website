@@ -315,7 +315,18 @@ function renderCareers(){
 }
 function renderPolicy(key){ location.replace(key==="privacy"?"/privacy":"/terms"); }
 function openEnquiry(key){ databaseEnquiry(dialogue, key || "General enquiry"); }
+const cleanRoutes = new Set(["home", "about", "marketplace", "local", "contact", "careers", "privacy", "terms", ...Object.keys(serviceData)]);
+function normalizePaths(){
+ const hashRoute = location.hash.slice(1);
+ if(cleanRoutes.has(hashRoute)) history.replaceState(null, "", (hashRoute === "home" ? "/" : "/" + hashRoute) + location.search);
+ document.querySelectorAll('a[href^="#"]').forEach(link => {
+  const target = link.getAttribute("href").slice(1);
+  if(cleanRoutes.has(target)) link.setAttribute("href", target === "home" ? "/" : "/" + target);
+  else if(["opportunities", "pathways", "solutions", "financial-hub"].includes(target) && location.pathname !== "/") link.setAttribute("href", "/#" + target);
+ });
+}
 function renderAll(scroll=true){
+ normalizePaths();
  const raw = location.hash.substring(1) || location.pathname.replace(/^\/+|\/+$/g, "") || "home";
  const homeAnchor=["opportunities","pathways","solutions","financial-hub","main-content"].includes(raw);
  route=homeAnchor?"home":raw;
@@ -339,6 +350,7 @@ function renderAll(scroll=true){
   const [href, text] = liveRoute[route];
   main.querySelector(".page-hero .wrap")?.insertAdjacentHTML("beforeend", `<div class="live-page-link">${button(text, href, "btn-glass")}</div>`);
  }
+ normalizePaths();
  document.title=(route==="home"?t("Catch Opportunities","Nasa Fursa"):serviceData[route]?label(route):({about:t("About DaKa","Kuhusu DaKa"),marketplace:t("Digital Marketplace","Soko la Kidijitali"),local:localLabel(),contact:t("Contact","Mawasiliano"),careers:t("Careers","Ajira"),privacy:t("Privacy principles","Kanuni za Faragha"),terms:t("Operating principles","Kanuni za Uendeshaji")})[route])+" | DaKa World";
  if(scroll){if(homeAnchor&&raw!=="main-content"){requestAnimationFrame(()=>document.getElementById(raw)?.scrollIntoView({behavior:"smooth",block:"start"}));}else{window.scrollTo({top:0,behavior:"instant"})}}
 }

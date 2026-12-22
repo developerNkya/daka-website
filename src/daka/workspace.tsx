@@ -50,7 +50,7 @@ function RecordPanel({ section, limit, title = section.title }: { section: Secti
         <td>{index + 1}</td>
         {cells(record).map((value, cell) => <td key={cell} className={cell === 1 ? 'workspace-table-description' : undefined}><span className="workspace-cell-truncate" title={value || undefined}>{cell === 0 ? <strong>{value}</strong> : value || '—'}</span></td>)}
         <td><span className={`workspace-status${/pending|awaiting|review|draft/i.test(record.status) ? ' workspace-status--pending' : ''}`}>{record.status}</span></td>
-        <td><button className="workspace-record-link" onClick={() => open(section, record)}>View<span className="sr-only"> {record.title}</span></button></td>
+        <td><button className="workspace-record-link" type="button" aria-label={`View ${record.title}`} title={`View ${record.title}`} onClick={() => open(section, record)}><Eye size={18} aria-hidden="true" /></button></td>
       </tr>)}</tbody>
     </table></div> : <p>No records yet.</p>}
   </section>

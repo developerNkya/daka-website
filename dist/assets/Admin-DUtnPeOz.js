@@ -1,1 +1,0 @@
-import{T as e,w as t,y as n}from"./index-CHWDnK8t.js";var r=e(t(),1),i=n();function a(){return r.useEffect(()=>{window.location.replace(`/workspace`)},[]),i.jsxs(`main`,{className:`container section`,children:[i.jsx(`p`,{children:`Opening your workspace…`}),i.jsx(`a`,{href:`/workspace`,children:`Continue to sign in`})]})}export{a as default};

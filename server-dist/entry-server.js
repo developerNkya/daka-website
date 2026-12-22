@@ -43749,6 +43749,7 @@ function NavLinks({ onNavigate }) {
 		children: label
 	}, href)), /* @__PURE__ */ import_jsx_runtime.jsx("a", {
 		href: "/workspace",
+		className: signedIn ? "dashboard-nav-link" : void 0,
 		onClick: onNavigate,
 		children: signedIn ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(LayoutDashboard, {
 			size: 17,

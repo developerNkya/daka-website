@@ -6,7 +6,7 @@ import { spawn, spawnSync } from 'node:child_process'
 const directory = mkdtempSync(join(tmpdir(), 'daka-tests-'))
 const database = join(directory, 'database.sqlite')
 writeFileSync(database, '')
-const env = { ...process.env, APP_ENV: 'local', APP_URL: 'http://127.0.0.1:5183', DB_CONNECTION: 'sqlite', DB_DATABASE: database }
+const env = { ...process.env, APP_ENV: 'local', APP_URL: 'http://127.0.0.1:5183', DB_CONNECTION: 'sqlite', DB_DATABASE: database, CACHE_STORE: 'array' }
 function php(args) {
   const result = spawnSync('php', args, { env, stdio: 'inherit' })
   if (result.status !== 0) { rmSync(directory, { recursive: true }); process.exit(1) }
@@ -19,7 +19,11 @@ $app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();
 $user = new App\\Models\\User(['name'=>'Test Admin','email'=>'admin@example.test','password'=>'Testing password 1234']);
 $user->role='admin'; $user->save();
 $seller = new App\\Models\\User(['name'=>'Test Supplier','email'=>'supplier@example.test','password'=>'Testing password 1234']);
-$seller->save();
+$seller->role='supplier'; $seller->save();
+foreach (['individual','buyer','investor','partner'] as $role) {
+ $customer=new App\\Models\\User(['name'=>'Test '.ucfirst($role),'email'=>$role.'@example.test','password'=>'Testing password 1234']);
+ $customer->role=$role; $customer->save();
+}
 foreach (['published','pending'] as $status) {
  $listing = new App\\Models\\Listing(['title'=>'Office desk '.$status,'description'=>'A desk for the office.',
  'category'=>'home','type'=>'sale','location'=>'Dar es Salaam','price'=>50000]);

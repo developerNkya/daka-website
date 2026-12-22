@@ -699,6 +699,11 @@ body { background: #f7f9f8; }
 .footer-contact a:hover, .footer-bottom a:hover { color: var(--green-dark); }
 .footer-bottom { border-top-color: #c9ddd1; }
 
+.desktop-nav a.dashboard-nav-link, .mobile-nav a.dashboard-nav-link { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; color: white; background: #00875a; border-radius: .45rem; font-weight: 700; }
+.desktop-nav a.dashboard-nav-link:hover, .mobile-nav a.dashboard-nav-link:hover { color: white; background: #006f4b; }
+.desktop-nav a.dashboard-nav-link::after { display: none; }
+.mobile-nav a.dashboard-nav-link { justify-content: flex-start; width: fit-content; margin-top: .4rem; padding-inline: 1rem; }
+
 .scroll-reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease-out, transform .7s ease-out; }
 .scroll-reveal.is-visible { opacity: 1; transform: translateY(0); }
 .scroll-reveal .section-line { transform: scaleX(0); transform-origin: left; transition: transform .7s cubic-bezier(.2,.7,.2,1) .15s; }
