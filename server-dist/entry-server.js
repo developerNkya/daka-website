@@ -44522,8 +44522,21 @@ async function getCareer(slug, signal) {
 }
 // src/entry-server.tsx
 var paths = Object.keys(staticPages);
+var publicRendererPaths = /* @__PURE__ */ new Set([
+	"/",
+	"/about",
+	"/contact",
+	"/careers"
+]);
 async function render(pathname, template) {
 	const path = pathname.replace(/\/+$/, "") || "/";
+	if (publicRendererPaths.has(path)) {
+		const meta = pageMetadata(path);
+		return {
+			status: 200,
+			html: template.replace("<!--app-head-->", () => metadataHTML(meta)).replace("<!--app-html-->", () => "").replace("<!--app-data-->", () => "<script id=\"daka-data\" type=\"application/json\">{\"initialPath\":\"" + path + "\"}<\/script>")
+		};
+	}
 	const key = selectPage(path);
 	const { default: Component } = await pages[key]();
 	const props = { initialPath: path };

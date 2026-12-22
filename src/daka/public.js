@@ -356,7 +356,7 @@ function renderAll(scroll=true){
  else if(route==="privacy"||route==="terms")renderPolicy(route);
  const liveRoute = {
   careers: ["/careers", t("View current openings", "Tazama nafasi za sasa")],
-  finance: ["/financial-hub", t("Open the Financial Hub", "Fungua Kitovu cha Fedha")],
+  finance: ["#", t("Open the Financial Hub", "Fungua Kitovu cha Fedha")],
  };
  if (liveRoute[route]) {
   const [href, text] = liveRoute[route];

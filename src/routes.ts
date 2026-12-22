@@ -17,7 +17,6 @@ export function selectPage(pathname: string): PageKey {
   switch (path) {
     case '/': return 'home'
     case '/about': return 'about'
-    case '/financial-hub': return 'finance'
     case '/careers': return 'careers'
     case '/contact': return 'contact'
     case '/admin':

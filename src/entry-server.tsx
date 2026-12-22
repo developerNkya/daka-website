@@ -10,8 +10,16 @@ import { pages, selectPage } from './routes'
 const paths = Object.keys(staticPages)
 export { paths }
 
+const publicRendererPaths = new Set(['/', '/about', '/contact', '/careers'])
+
 export async function render(pathname: string, template: string) {
   const path = pathname.replace(/\/+$/, '') || '/'
+  if (publicRendererPaths.has(path)) {
+    const meta = pageMetadata(path)
+    return { status: 200, html: template.replace('<!--app-head-->', () => metadataHTML(meta))
+      .replace('<!--app-html-->', () => '')
+      .replace('<!--app-data-->', () => '<script id="daka-data" type="application/json">{"initialPath":"'+path+'"}</script>') }
+  }
   const key = selectPage(path)
   const { default: Component } = await pages[key]()
   const props: PageProps = { initialPath: path }
