@@ -712,3 +712,56 @@ body { background: #f7f9f8; }
   .scroll-reveal { opacity: 1; transform: none; }
   .scroll-reveal .section-line { transform: none; }
 }
+
+/* Match the public pages to the DaKa V3 design used on Home and About DaKa. */
+@font-face { font-family: 'DaKa Manrope'; src: url('../daka/assets/font-1.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'DaKa Manrope'; src: url('../daka/assets/font-2.ttf') format('truetype'); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: 'DaKa Space'; src: url('../daka/assets/font-3.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'DaKa Space'; src: url('../daka/assets/font-4.ttf') format('truetype'); font-weight: 700 900; font-display: swap; }
+
+body { font-family: 'DaKa Manrope', Arial, sans-serif; color: #102a37; }
+h1, h2, h3 { font-family: 'DaKa Space', 'DaKa Manrope', sans-serif; line-height: 1.08; }
+.container { width: min(1320px, calc(100% - 104px)); }
+.site-header { background: #fffffffa; border-bottom: 1px solid #e4eae6; }
+.header-inner { min-height: 86px; }
+.site-header .brand img { width: 220px; }
+.desktop-nav a { font-size: .87rem; font-weight: 700; color: #253e4a; }
+.section { padding-block: 100px; }
+.section--compact { padding-block: 68px; }
+.section--mint { background: #f3f8f5; }
+.section-title h2 { font-size: clamp(2.15rem, 4vw, 3.75rem); }
+.section-line { width: 50px; height: 4px; background: #098c54; margin-bottom: 18px; }
+.section-description, .photo-card__content p { color: #536767; }
+.button { border-radius: 7px; min-height: 48px; padding: 13px 22px; }
+.button--primary { background: #0b9158; border-color: #0b9158; }
+.hero, .hero--finance, .hero--about, .hero--careers, .hero--contact { min-height: clamp(34rem, 47vw, 42rem); background: #091e31; }
+.hero::after { background: linear-gradient(90deg, #061c2dee 0%, #061d2cc9 32%, #09253551 65%, #061e2a0a 100%); }
+.hero-copy, .hero--home .hero-copy { width: min(100%, 800px); padding-block: 78px 116px; }
+.hero-copy h1, .hero--home .hero-copy h1 { max-width: 17ch; font-size: clamp(3.15rem, 6.3vw, 6.3rem); line-height: 1.015; }
+.hero-copy em, .banner em { color: #54dc95; }
+.hero-copy p, .hero--home .hero-copy p { max-width: 650px; font-size: clamp(1rem, 1.75vw, 1.28rem); color: #e0f1ee; }
+.photo-card, .icon-card, .job-row, .form-card { border: 1px solid #d8e4de; border-radius: 16px; box-shadow: 0 4px 17px #0d3b2e08; }
+.photo-card__content { padding: 27px 25px 25px; }
+.photo-card__image { aspect-ratio: 1.7; }
+.banner { border-radius: 12px; }
+.site-footer { background: #0a342b; color: #eef6f1; }
+.footer-brand p, .footer-bottom { color: #c3dcd3; }
+.footer-contact strong { color: #fff; }
+.footer-bottom { border-top-color: #85b8a34d; }
+@media (min-width: 860px) {
+  .hero-media, .hero--home .hero-media { inset: 0; height: 100%; }
+  .hero-copy, .hero--home .hero-copy { padding-block: 78px 116px; }
+}
+@media (max-width: 859px) {
+  .container { width: calc(100% - 36px); }
+  .header-inner { min-height: 70px; }
+  .site-header .brand img { width: 165px; }
+  .section { padding-block: 58px; }
+  .section--compact { padding-block: 45px; }
+  .hero, .hero--finance, .hero--about, .hero--careers, .hero--contact { min-height: 580px; }
+  .hero::after { display: block; background: linear-gradient(90deg, #051e30ed, #061d2db0 60%, #061d2d66), linear-gradient(0deg, #071c2d90, transparent 60%); }
+  .hero-media::after { display: none; }
+  .hero-copy, .hero--home .hero-copy { padding-block: 65px 85px; }
+  .hero-copy h1, .hero--home .hero-copy h1 { font-size: clamp(2.8rem, 11vw, 4.7rem); }
+  .site-footer { background: #0a342b; }
+}

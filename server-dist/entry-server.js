@@ -43744,7 +43744,11 @@ function NavLinks({ onNavigate }) {
 	return /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [nav.map(({ href, label }) => /* @__PURE__ */ import_jsx_runtime.jsx(import_dist.NavLink, {
 		to: href,
 		end: href === "/",
-		reloadDocument: href === "/" || href === "/about",
+		reloadDocument: [
+			"/",
+			"/about",
+			"/contact"
+		].includes(href),
 		onClick: onNavigate,
 		children: label
 	}, href)), /* @__PURE__ */ import_jsx_runtime.jsx("a", {
@@ -43959,7 +43963,11 @@ function Button({ to, children, variant = "primary", icon, className = "" }) {
 	}) : /* @__PURE__ */ import_jsx_runtime.jsx(import_dist.Link, {
 		className: classes,
 		to,
-		reloadDocument: to === "/" || to === "/about",
+		reloadDocument: [
+			"/",
+			"/about",
+			"/contact"
+		].includes(to.split(/[?#]/)[0]),
 		children: label
 	});
 }
@@ -44342,7 +44350,7 @@ var pages = {
 	career: () => import("./assets/CareerDetails-BtLNX8i_.js"),
 	contact: () => import("./assets/Contact-CvpY_UKj.js"),
 	admin: () => import("./assets/Admin-DB4k5YQo.js"),
-	legal: () => import("./assets/Legal-Ceb8SZDW.js"),
+	legal: () => import("./assets/Legal-Dcud4DCr.js"),
 	missing: () => import("./assets/NotFound-thqZJdRc.js")
 };
 function selectPage(pathname) {

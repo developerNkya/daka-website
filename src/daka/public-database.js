@@ -3,13 +3,18 @@ import { showToast } from './toast'
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? ''
 export const databaseEnabled = () => Boolean(document.querySelector('meta[name="daka-workspace"]'))
 
-export function databaseEnquiry(dialogue, subject = 'General enquiry', listingId = '') {
+export function databaseEnquiry(dialogue, subject = 'General enquiry', listingId = '', { consent = false, message = '' } = {}) {
+  const privacyField = consent
+    ? '<label class="enquiry-consent"><input type="checkbox" required><span>I agree to the <a href="/privacy" target="_blank" rel="noopener">privacy policy</a> (opens in a new tab).</span></label>'
+    : ''
   dialogue.innerHTML = '<div class="dialog-header"><h2 id="enquiry-title">Send an enquiry</h2><button type="button" class="close-dialog" aria-label="Close">×</button></div><div class="dialog-body"><form id="database-enquiry">' +
     [['name','Name','text',100,'e.g. Amina Mwakasanga'],['email','Email','email',254,'e.g. amina@example.com'],['phone','Phone (optional)','tel',30,'e.g. +255 700 000 000']].map(([name,label,type,max,placeholder]) => '<div class="field"><label for="enquiry-'+name+'">'+label+'</label><input id="enquiry-'+name+'" name="'+name+'" type="'+type+'" maxlength="'+max+'" placeholder="'+placeholder+'" '+(name==='phone'?'':'required')+'></div>').join('') +
     '<div class="field"><label for="enquiry-subject">Subject</label><select id="enquiry-subject" name="subject" required><option value="">Select a subject</option></select></div>' +
-    '<div class="field"><label for="enquiry-message">Message</label><textarea id="enquiry-message" name="message" required maxlength="4000" placeholder="Briefly describe what you need and where you are based."></textarea></div><div hidden><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div><button type="submit" class="btn btn-primary">Send enquiry</button><p id="enquiry-feedback" role="status"></p></form></div>'
+    '<div class="field"><label for="enquiry-message">Message</label><textarea id="enquiry-message" name="message" required maxlength="4000" placeholder="Briefly describe what you need and where you are based."></textarea></div>' + privacyField +
+    '<div hidden><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div><button type="submit" class="btn btn-primary">Send enquiry</button><p id="enquiry-feedback" role="status"></p></form></div>'
+  dialogue.querySelector('[name="message"]').value = message
   const subjectSelect = dialogue.querySelector('[name="subject"]')
-  const subjects = ['General enquiry', 'Business Partnerships', 'Financial Hub', 'Careers', 'Technology Solutions', 'Procurement & Supply Chains', 'International Trade', 'Bond Opportunities', 'Marketplace Listing']
+  const subjects = [consent ? 'General Enquiries' : 'General enquiry', 'Business Partnerships', 'Financial Hub', 'Careers', 'Technology Solutions', 'Procurement & Supply Chains', 'International Trade', 'Bond Opportunities', 'Marketplace Listing']
   if (subject && !subjects.includes(subject)) subjects.push(subject)
   for (const choice of subjects) subjectSelect.add(new Option(choice, choice))
   subjectSelect.value = subject || ''

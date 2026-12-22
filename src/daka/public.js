@@ -156,7 +156,7 @@ function renderHeader(){
    <a href="#finance" class="${route==="finance"?"active":""}">${label("finance")}</a>
    <div class="nav-dropdown"><button class="nav-trigger" type="button" aria-expanded="false">${t("Solutions","Suluhisho")}<i class="chev"></i></button><div class="dropdown-menu"><a href="#technology">${label("technology")}</a><a href="#intelligence">${label("intelligence")}</a></div></div>
    <a href="#partnerships" class="${route==="partnerships"?"active":""}">${t("Partnerships","Ushirikiano")}</a>
-   <a href="#contact">${t("Contact","Mawasiliano")}</a>
+   <a href="#contact" ${route === "contact" ? 'class="active" aria-current="page"' : ""}>${t("Contact","Mawasiliano")}</a>
    <button type="button" class="btn btn-primary mobile-only" data-enquiry="General">${generalLabel()}</button>
   </nav>
   <div class="nav-actions"><button class="lang" type="button" id="lang-toggle" aria-label="${t("Switch to Kiswahili","Badili kwenda Kiingereza")}"><${language==="en"?"strong":"span"}>EN</${language==="en"?"strong":"span"}><span>/</span><${language==="sw"?"strong":"span"}>SW</${language==="sw"?"strong":"span"}></button>
@@ -299,13 +299,13 @@ function renderAbout(){
 }
 function renderContact(){
  main.innerHTML=`${pageHero(t("Let’s connect.","Tuungane."),t("Tell us what you are looking to achieve and explore the appropriate DaKa pathway.","Tueleze unachotaka kufikia na chunguza njia inayofaa ya DaKa."),"people",t("Prepare enquiry","Andaa ombi"),"General")}
- <section class="section"><div class="wrap contact-grid"><div><div class="eyebrow">${t("Our starting point","Mwanzo wetu")}</div><h2>Dar es Salaam, Tanzania.</h2><p style="margin-top:20px">${t("For procurement, international trade, bond interests, financing, technology and institutional partnerships, start by preparing your area of interest.","Kwa ununuzi, biashara ya kimataifa, hatifungani, ufadhili, teknolojia na ushirikiano wa taasisi, anza kwa kuandaa eneo la nia yako.")}</p><p class="notice">${t("Send an enquiry with your contact details so the DaKa team can review your request and follow up.","Tuma ombi pamoja na taarifa zako za mawasiliano ili timu ya DaKa ipitie na kukufuatilia.")}</p></div><div class="contact-card"><h3>${t("Tell us about your opportunity.","Tueleze kuhusu fursa yako.")}</h3><p>${t("Use the enquiry builder to create a structured, downloadable brief for your preferred service.","Tumia zana ya kuandaa ombi kuunda maelezo yaliyoandaliwa na yanayoweza kupakuliwa kwa huduma unayopendelea.")}</p>${enqBtn(t("Build an enquiry","Andaa ombi"),"General")}</div></div></section>`;
+ <section class="section"><div class="wrap contact-grid"><div><div class="eyebrow">${t("Our starting point","Mwanzo wetu")}</div><h2>Dar es Salaam, Tanzania.</h2><p style="margin-top:20px">${t("For procurement, international trade, bond interests, financing, technology and institutional partnerships, start by preparing your area of interest.","Kwa ununuzi, biashara ya kimataifa, hatifungani, ufadhili, teknolojia na ushirikiano wa taasisi, anza kwa kuandaa eneo la nia yako.")}</p></div><div class="contact-card"><h3>${t("Tell us about your opportunity.","Tueleze kuhusu fursa yako.")}</h3><p>${t("Tell us what you need and choose the relevant service. The DaKa team will review your enquiry and follow up.","Eleza unachohitaji na uchague huduma inayofaa. Timu ya DaKa itapitia ombi lako na kuwasiliana nawe.")}</p><button id="message-form" type="button" class="btn btn-primary" data-enquiry="General">${t("Build an enquiry","Andaa ombi")}</button></div></div></section>`;
  const contact=main.querySelector('.contact-grid > div');
  if(contact){
   const details=document.createElement('div');details.className='notice';
   if(site.sampleContactDetails){const note=document.createElement('p');note.textContent=t("Sample contact details — use the enquiry form.","Mawasiliano ya mfano — tumia fomu ya maombi.");details.append(note);}
-  for(const value of [site.contactAddress,site.contactEmail,site.contactPhone]){const line=document.createElement('p');line.textContent=value;details.append(line);}
-  contact.append(details);
+  for(const value of [site.contactAddress,site.contactEmail,site.contactPhone].filter(Boolean)){const line=document.createElement('p');line.textContent=value;details.append(line);}
+  if(details.childElementCount) contact.append(details);
  }
 
 }
@@ -314,7 +314,18 @@ function renderCareers(){
  void databaseCareers($("#public-careers"));
 }
 function renderPolicy(key){ location.replace(key==="privacy"?"/privacy":"/terms"); }
-function openEnquiry(key){ databaseEnquiry(dialogue, key || "General enquiry"); }
+function openEnquiry(key){
+ if(route !== "contact"){
+  databaseEnquiry(dialogue, key || "General enquiry");
+  return;
+ }
+ const params = new URLSearchParams(location.search);
+ const topic = params.get("topic")?.trim().slice(0, 160);
+ databaseEnquiry(dialogue, params.get("subject")?.trim().slice(0, 160) || "General Enquiries", "", {
+  consent: true,
+  message: topic ? `I’d like to enquire about ${topic}.\n\n` : "",
+ });
+}
 const cleanRoutes = new Set(["home", "about", "marketplace", "local", "contact", "careers", "privacy", "terms", ...Object.keys(serviceData)]);
 function normalizePaths(){
  const hashRoute = location.hash.slice(1);
@@ -327,7 +338,9 @@ function normalizePaths(){
 }
 function renderAll(scroll=true){
  normalizePaths();
- const raw = location.hash.substring(1) || location.pathname.replace(/^\/+|\/+$/g, "") || "home";
+ const path = location.pathname.replace(/^\/+|\/+$/g, "");
+ const contactFormLink = path === "contact" && location.hash === "#message-form";
+ const raw = contactFormLink ? path : location.hash.substring(1) || path || "home";
  const homeAnchor=["opportunities","pathways","solutions","financial-hub","main-content"].includes(raw);
  route=homeAnchor?"home":raw;
  if(!["home","about","marketplace","local","contact","careers","privacy","terms",...Object.keys(serviceData)].includes(route))route="home";
@@ -342,7 +355,6 @@ function renderAll(scroll=true){
  else if(route==="careers")renderCareers();
  else if(route==="privacy"||route==="terms")renderPolicy(route);
  const liveRoute = {
-  contact: ["/contact", t("Open the contact form", "Fungua fomu ya mawasiliano")],
   careers: ["/careers", t("View current openings", "Tazama nafasi za sasa")],
   finance: ["/financial-hub", t("Open the Financial Hub", "Fungua Kitovu cha Fedha")],
  };
@@ -439,5 +451,10 @@ export function mountPublic() {
  main = $("#main-content");
  dialogue = $("#enquiry-dialog");
  renderAll(Boolean(location.hash));
+ if(route === "contact" && location.hash === "#message-form"){
+  const trigger = $("#message-form");
+  trigger.focus({ preventScroll: true });
+  trigger.click();
+ }
 }
 

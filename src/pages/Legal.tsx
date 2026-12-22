@@ -15,7 +15,7 @@ export default function Legal() {
       <h2>Managing your information</h2>
       <p>You can edit your profile and listings, and close listings that are no longer available. Use the enquiry form to request access, correction, removal, or a restriction on the use of your information. We review requests and may need to verify your identity. Records may be retained where needed to resolve an enquiry, maintain account security, or meet applicable obligations.</p>
       <h2>Contact and changes</h2>
-      <p>Send privacy questions through the <Link to="/contact">contact form</Link>. Changes to this notice will appear on this page.</p>
+      <p>Send privacy questions through the <Link to="/contact" reloadDocument>contact form</Link>. Changes to this notice will appear on this page.</p>
     </> : <>
       <h1>Terms and Conditions</h1>
       <p>DaKa World provides a website for discovering opportunities, publishing reviewed listings, and contacting the DaKa team.</p>
@@ -28,7 +28,7 @@ export default function Legal() {
       <h2>Careers</h2>
       <p>Follow the application instructions published with each vacancy. Availability and deadlines may change. Submitting an application does not guarantee employment.</p>
       <h2>Questions</h2>
-      <p>Use the <Link to="/contact">contact form</Link> for questions, corrections, or reports about content.</p>
+      <p>Use the <Link to="/contact" reloadDocument>contact form</Link> for questions, corrections, or reports about content.</p>
     </>}
   </article>
 }

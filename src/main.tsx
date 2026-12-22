@@ -10,7 +10,7 @@ if (!root) throw new Error('Missing application root')
 const path = window.location.pathname.replace(/\/+$/, '') || '/'
 const redesignRoutes = new Set([
   '/', '/about', '/local', '/marketplace', '/procurement',
-  '/trade', '/bonds', '/finance', '/technology', '/intelligence', '/partnerships',
+  '/trade', '/bonds', '/finance', '/technology', '/intelligence', '/partnerships', '/contact',
 ])
 
 if (path === '/workspace' && document.getElementById('workspace-data')) {
