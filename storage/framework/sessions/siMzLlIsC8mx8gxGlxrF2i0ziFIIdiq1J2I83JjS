@@ -1,1 +1,1 @@
-a:3:{s:6:"_token";s:40:"kVqMcjqC6BLoVSv4mAc1dJ9bjRyiA4iTF66b0bHO";s:6:"_flash";a:2:{s:3:"old";a:0:{}s:3:"new";a:0:{}}s:9:"_previous";a:2:{s:3:"url";s:133:"http://localhost:8000/api/listings?area=Est%20beatae%20est%20in%20s&category=fashion&page=1&query=Vitae%20omnis%20ea%20volup&type=all";s:5:"route";N;}}
+a:3:{s:6:"_token";s:40:"kVqMcjqC6BLoVSv4mAc1dJ9bjRyiA4iTF66b0bHO";s:6:"_flash";a:2:{s:3:"old";a:0:{}s:3:"new";a:0:{}}s:9:"_previous";a:2:{s:3:"url";s:21:"http://localhost:8000";s:5:"route";N;}}
