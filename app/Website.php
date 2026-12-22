@@ -22,8 +22,8 @@ final class Website
             && !in_array($name, ['404', 'career-template'], true) && is_file($file);
 
         $html = $this->read($found ? "{$name}.html" : '404.html');
-        if ($found && app()->environment('local')) {
-            $html = str_replace('</head>', '<meta name="daka-workspace" content="local"></head>', $html);
+        if ($found) {
+            $html = str_replace('</head>', '<meta name="daka-workspace" content="enabled"><meta name="csrf-token" content="'.csrf_token().'"></head>', $html);
         }
 
         return response($html, $found ? 200 : 404,

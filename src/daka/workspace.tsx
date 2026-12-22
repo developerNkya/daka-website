@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Building2, Eye, EyeOff, FileText, Home, Layers, LockKeyhole, Mail, Menu, Search, UserRound, X } from 'lucide-react'
 import { createRoot } from 'react-dom/client'
+import { SaveForm, RecordActions, type WorkspaceRecord } from './workspace-actions'
 import './public.css'
 import './workspace.css'
 
 type Account = { id: string; role: string; name: string; organisation: string; email?: string }
-type Section = { id: string; title: string; records: { title: string; status: string; description: string }[] }
+type Section = { id: string; title: string; records: WorkspaceRecord[] }
 type Preview = { csrf: string } & (
   | { accounts: Account[]; roles: Record<string, string>; register: boolean; error?: string }
   | { account: Account; sections: Section[]; sample: boolean }
@@ -22,7 +23,10 @@ function SectionIcon({ id }: { id: string }) {
 
 const customerDescription = 'Manage your listings, enquiries, and profile in one place.'
 
+const RecordContext = createContext<(section: Section, record?: WorkspaceRecord) => void>(() => {})
+
 function RecordPanel({ section, limit, title = section.title }: { section: Section; limit?: number; title?: string }) {
+  const open = useContext(RecordContext)
   const records = section.records.slice(0, limit)
   return <section className="workspace-panel workspace-record-panel" aria-label={section.title}>
     <div className="workspace-panel-heading">
@@ -33,7 +37,7 @@ function RecordPanel({ section, limit, title = section.title }: { section: Secti
       <thead><tr><th scope="col">Record</th><th scope="col">Status</th></tr></thead>
       <tbody>{records.map(record => <tr key={record.title}>
         <td><div className="workspace-record"><span className="workspace-icon"><SectionIcon id={section.id} /></span>
-          <div><strong>{record.title}</strong><p>{record.description}</p></div></div></td>
+          <div><button className="workspace-record-link" onClick={() => open(section, record)}>{record.title}</button><p>{record.description}</p></div></div></td>
         <td><span className={`workspace-status${/pending|awaiting|review|draft/i.test(record.status) ? ' workspace-status--pending' : ''}`}>{record.status}</span></td>
       </tr>)}</tbody>
     </table> : <p>No records yet.</p>}
@@ -45,6 +49,17 @@ function Brand() {
 }
 
 function Dashboard({ account, sections, csrf, sample }: { account: Account; sections: Section[]; csrf: string; sample: boolean }) {
+  const [detail, setDetail] = useState<{ section: Section; record?: WorkspaceRecord }>()
+  const detailDialog = useRef<HTMLDialogElement>(null)
+  const [notice] = useState(() => {
+    const message = sessionStorage.getItem('daka-workspace-message') ?? ''
+    sessionStorage.removeItem('daka-workspace-message')
+    return message
+  })
+  const open = (section: Section, record?: WorkspaceRecord) => {
+    setDetail({ section, record })
+    detailDialog.current?.showModal()
+  }
   const [tab, setTab] = useState(() => location.hash.slice(1))
   const [query, setQuery] = useState('')
   const drawer = useRef<HTMLDialogElement>(null)
@@ -66,7 +81,7 @@ function Dashboard({ account, sections, csrf, sample }: { account: Account; sect
   const term = query.trim().toLowerCase()
   const matches = (item: Section) => ({
     ...item,
-    records: item.records.filter(record => Object.values(record).some(value => value.toLowerCase().includes(term))),
+    records: item.records.filter(record => [record.title, record.description, record.status].some(value => value.toLowerCase().includes(term))),
   })
   const results = (section ? [section] : sections).map(matches).filter(item => item.records.length)
   const overviewTitle = account.role === 'Individual' ? `Welcome back, ${account.name.split(' ')[0]}.`
@@ -89,7 +104,7 @@ function Dashboard({ account, sections, csrf, sample }: { account: Account; sect
       </form>
   </>
 
-  return <>
+  return <RecordContext.Provider value={open}>
   <header className="site-header">
     <div className="nav-shell workspace-nav">
       <button type="button" className="workspace-menu-button workspace-menu-toggle" aria-label="Open workspace menu"
@@ -116,18 +131,24 @@ function Dashboard({ account, sections, csrf, sample }: { account: Account; sect
       </div>
     </dialog>
     <main className="workspace-main">
+      {notice && <p className="workspace-notice" role="status">{notice}</p>}
       <header className="workspace-heading"><h1>{term ? 'Search results' : title}</h1>
         <p>{term ? `Results for “${query.trim()}”` : !section && !profile ? (account.role === 'Administrator' ? 'Manage accounts, listings, and enquiries.' : customerDescription) : account.organisation || account.name}</p>
         {sample && <span className="workspace-sample">Sample account</span>}
       </header>
+      {!sample && section && ['my-listings', 'enquiries'].includes(section.id) && <div className="workspace-toolbar">
+        <button className="btn btn-primary" onClick={() => open(section)}>{section.id === 'enquiries' ? 'New enquiry' : 'New listing'}</button>
+      </div>}
       {term ? <div className="workspace-panels">{results.length ? results.map(item => <RecordPanel key={item.id} section={item} />) : <p role="status">No matching records.</p>}</div>
       : section ? <RecordPanel section={section} />
-      : profile ? <dl className="workspace-panel">
-        <dt>Name</dt><dd>{account.name}</dd>
-        {account.organisation && <><dt>Organisation or location</dt><dd>{account.organisation}</dd></>}
-        <dt>Role</dt><dd>{account.role}</dd>
-        {account.email && <><dt>Email</dt><dd>{account.email}</dd></>}
-      </dl> : <>
+      : profile ? <div className="workspace-panel">
+        <h2 className="workspace-profile-title">Your profile</h2>
+        <p>{account.email} · {account.role}</p>
+        {sample ? <p>{account.name} · {account.organisation}</p> : <SaveForm action="/workspace/profile" csrf={csrf}>
+          <label>Name<input name="name" defaultValue={account.name} required maxLength={100} /></label>
+          <label>Organisation (optional)<input name="organisation" defaultValue={account.organisation} maxLength={120} /></label>
+        </SaveForm>}
+      </div> : <>
         {account.role !== 'Administrator' && <a href="/local" className="workspace-city"><strong>Explore the Local Marketplace</strong><ArrowRight size={20} aria-hidden="true" /></a>}
         <div className="workspace-stats">
           {sections.map(item => <a key={item.id} href={`#${item.id}`}><span className="workspace-icon"><SectionIcon id={item.id} /></span><span>{item.title}<strong>{item.records.length}</strong></span></a>)}
@@ -136,7 +157,15 @@ function Dashboard({ account, sections, csrf, sample }: { account: Account; sect
       </>}
     </main>
   </div>
-  </>
+  <dialog ref={detailDialog} className="workspace-detail-dialog" aria-labelledby="workspace-detail-title" onClick={event => { if (event.target === event.currentTarget) detailDialog.current?.close() }}>
+    <div className="workspace-detail-header">
+      <h2 id="workspace-detail-title">{detail?.record?.title ?? (detail?.section.id === 'enquiries' ? 'New enquiry' : 'New listing')}</h2>
+      <button type="button" className="workspace-menu-button" aria-label="Close details" onClick={() => detailDialog.current?.close()}><X size={22} /></button>
+    </div>
+    {detail && <RecordActions key={detail.section.id+':'+(detail.record?.id ?? detail.record?.title ?? 'new')} section={detail.section.id} record={detail.record}
+      admin={account.role === 'Administrator'} csrf={csrf} sample={sample} account={account} />}
+  </dialog>
+  </RecordContext.Provider>
 }
 
 function AccountEntry({ accounts, roles, register, error, csrf }: Extract<Preview, { accounts: Account[] }>) {
@@ -151,7 +180,7 @@ function AccountEntry({ accounts, roles, register, error, csrf }: Extract<Previe
     <div className="workspace-auth">
       <a className="workspace-auth-back" href="/"><ArrowLeft size={17} aria-hidden="true" /> Back to website</a>
       <h1>{register ? 'Create your account.' : 'Sign in'}</h1>
-      <p>{register ? 'Join the local DaKa World workspace.' : 'Access your DaKa World workspace.'}</p>
+      <p>{register ? 'Join the DaKa World workspace.' : 'Access your DaKa World workspace.'}</p>
       {error && <p className="workspace-error" role="alert">{error}</p>}
       <form className="workspace-form" action={register ? '/workspace/register' : '/workspace/sign-in'} method="post">
         <input type="hidden" name="_token" value={csrf} />
@@ -180,7 +209,7 @@ function AccountEntry({ accounts, roles, register, error, csrf }: Extract<Previe
         <button className="btn btn-primary">{register ? 'Create account' : 'Sign in'}</button>
       </form>
       <p className="workspace-mode"><a href={register ? '/workspace' : '/workspace?mode=register'}>{register ? 'Already have an account? Sign in' : 'Create an account'}</a></p>
-      <details className="workspace-preview">
+      {accounts.length > 0 && <details className="workspace-preview">
         <summary>Try a sample account</summary>
         <form action="/workspace/preview" method="post" className="workspace-form">
           <input type="hidden" name="_token" value={csrf} />
@@ -189,7 +218,7 @@ function AccountEntry({ accounts, roles, register, error, csrf }: Extract<Previe
           </select></label>
           <button className="btn btn-outline">Open sample workspace</button>
         </form>
-      </details>
+      </details>}
     </div>
   </main>
 }

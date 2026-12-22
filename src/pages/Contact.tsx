@@ -14,9 +14,9 @@ import { supabase } from '../lib/backend'
 const defaults: ContactInput = { full_name: '', email: '', phone: '', subject: '', message: '', consent: false, website: '' }
 
 const fields = [
-  { name: 'full_name', label: 'Full name', type: 'text', autoComplete: 'name', placeholder: 'Enter your full name', maxLength: 120 },
+  { name: 'full_name', label: 'Full name', type: 'text', autoComplete: 'name', placeholder: 'Enter your full name', maxLength: 100 },
   { name: 'email', label: 'Email address', type: 'email', autoComplete: 'email', placeholder: 'Enter your email address', maxLength: 254 },
-  { name: 'phone', label: 'Phone number', type: 'tel', autoComplete: 'tel', placeholder: 'Enter your phone number', maxLength: 40 },
+  { name: 'phone', label: 'Phone number', type: 'tel', autoComplete: 'tel', placeholder: 'Enter your phone number', maxLength: 30 },
 ] as const
 
 function ContactForm() {
@@ -28,7 +28,9 @@ function ContactForm() {
   const { register, handleSubmit, setValue, getValues, reset, formState: { errors, isSubmitting } } = useForm<ContactInput, unknown, ContactValues>({
     resolver: zodResolver(contactSchema), defaultValues: defaults,
   })
-  const canSubmit = Boolean(supabase && site.turnstileKey)
+  const [database, setDatabase] = useState(false)
+  useEffect(() => { setDatabase(Boolean(document.querySelector('meta[name="daka-workspace"]'))) }, [])
+  const canSubmit = database || Boolean(supabase && site.turnstileKey)
 
   useEffect(() => {
     const query = new URLSearchParams(location.search)
@@ -39,6 +41,25 @@ function ContactForm() {
   }, [location.search, setValue, getValues])
 
   async function submit(data: ContactValues) {
+    if (database) {
+      setFeedback(undefined)
+      try {
+        const response = await fetch('/api/enquiries', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json',
+            'X-CSRF-TOKEN': document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '' },
+          body: JSON.stringify({ name: data.full_name, email: data.email, phone: data.phone,
+            subject: data.subject, message: data.message, website: data.website }),
+        })
+        const result = await response.json()
+        if (!response.ok) throw new Error(Object.values(result.errors ?? {}).flat().join(' ') || result.message || 'Could not send your message. Please try again.')
+        reset(defaults)
+        setFeedback({ success: true, text: result.message })
+      } catch (error) {
+        setFeedback({ success: false, text: error instanceof Error ? error.message : 'Connection unavailable. Please try again.' })
+      }
+      return
+    }
     if (!supabase || !site.turnstileKey) {
       setFeedback({ success: false, text: 'Online submissions are currently unavailable. Please try again later.' })
       return
@@ -107,7 +128,7 @@ function ContactForm() {
         </div>
         {errors.consent && <p className="field-error" id="consent-error">{errors.consent.message}</p>}
       </div>
-      {canSubmit && <TurnstileWidget siteKey={site.turnstileKey} onToken={setToken} resetKey={resetKey} />}
+      {canSubmit && !database && <TurnstileWidget siteKey={site.turnstileKey} onToken={setToken} resetKey={resetKey} />}
       <button type="submit" className="button button--primary" disabled={isSubmitting}>
         {isSubmitting ? <><span className="spinner" /> Sending message…</> : <>Send message <ArrowRight size={18} aria-hidden="true" /></>}
       </button>

@@ -139,9 +139,48 @@ For local development, use `php artisan serve` from the project root. After fron
 
 With `APP_ENV=local`, generate an application key if needed, run `npm run build`, and start `php artisan serve`. Select **Sign in** in the homepage header or open `/workspace` directly.
 
-Create a local account, sign in with its email and password, or choose **Try a sample account** to review any of the six roles. New accounts start with empty workspaces. Administrator access is available through the sample account picker, and self-registration only offers the five public roles. Local accounts use hashed passwords and are stored under `storage/app/private/workspace/`. The workspace routes are disabled outside the local environment.
+Registration and sign-in use the MySQL users table and Laravel sessions. Old file-based preview accounts must register again. Customer dashboards show only their own listings and enquiries. Administrators review listings, answer enquiries, and activate or suspend customer accounts. Profile updates save to MySQL.
 
-The controller retrieves sample records through `App\Workspace\WorkspaceRepository`. For MySQL, replace the local account store and bind a database-backed repository. Production account verification and recovery still need implementation. The existing public site and administrator sign-in continue using their current data integrations.
+Create the administrator with a prompted password:
 
+```sh
+php artisan daka:create-admin
+```
+
+Public marketplace results come from published listings owned by active users. Submitting or editing a listing puts it into pending review. Uploaded listing photos support JPG, PNG, and WebP up to 2 MB and are stored under `public/uploads/listings/`. Back up both the database and uploaded photos. On split-folder hosting, the root entry point must point to the actual public directory so uploads land in the served folder.
+
+Enquiry forms accept guest submissions and associate signed-in submissions with their account. Admin replies are saved in the customer dashboard. Email delivery is not configured, so guests need manual follow-up using their submitted contact details.
+
+The sample account picker is available only in the local environment and is read-only. Production uses registered MySQL accounts. Password recovery and email verification have not been added to the reduced scope.
 
 The reduced dashboard scope uses a shared customer workspace for all public roles, with listings, enquiries, and profile. Administrator pages cover listings, enquiries, accounts, and profile. Advanced role-specific workflows are excluded from this version.
+
+## XAMPP MySQL setup with migrations
+
+Start MySQL in XAMPP. In phpMyAdmin's SQL tab, create the empty database:
+
+```sql
+CREATE DATABASE IF NOT EXISTS daka_world
+CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+Set these values in the root `.env`, using your XAMPP MySQL port and credentials:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=daka_world
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+An empty root password applies only if your local XAMPP installation uses it. Then run from the project root:
+
+```sh
+php artisan config:clear
+php artisan migrate
+php artisan migrate:status
+```
+
+The four versioned migrations create users, listings, enquiries, and password reset tokens. Laravel also creates its migration history table. Future schema changes belong in new migrations. The workspace authentication and record repository use these tables directly.

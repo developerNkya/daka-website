@@ -8,28 +8,26 @@ use Illuminate\Validation\Rule;
 
 final class WorkspaceController
 {
-    public function __construct(private WorkspaceRepository $repository, private LocalAccounts $accounts) {}
+    public function __construct(private WorkspaceRepository $repository, private DatabaseAccounts $accounts) {}
 
     public function show(Request $request)
     {
-        abort_unless(app()->environment('local'), 404);
-        $sampleId = $request->session()->get('workspace_sample', '');
-        $sample = $this->repository->findAccount($sampleId);
-        $account = $sample ?? $this->accounts->find($request->session()->get('workspace_account', ''));
-        $sections = $account ? $this->repository->sectionsFor($sampleId ?: $account['roleId']) : [];
-        if ($account && !$sample) {
-            // New accounts start empty and never inherit the sample account's records.
-            foreach ($sections as &$section) {
-                $section['records'] = [];
-            }
-            unset($section);
+        $sampleId = app()->environment('local') ? $request->session()->get('workspace_sample', '') : '';
+        $samples = app(SampleWorkspaceRepository::class);
+        $sample = $sampleId ? $samples->findAccount($sampleId) : null;
+        $user = \Illuminate\Support\Facades\Auth::user();
+        if ($user && $user->status !== 'active') {
+            \Illuminate\Support\Facades\Auth::logout();
+            $request->session()->invalidate();
+            $user = null;
         }
-
+        $account = $sample ?? $user?->account();
+        $sections = $account ? ($sample ? $samples->sectionsFor($sampleId) : $this->repository->sectionsFor($account['id'])) : [];
         $data = $account
             ? ['account' => $account, 'sections' => $sections, 'sample' => (bool) $sample]
             : [
-                'accounts' => app(SampleWorkspaceRepository::class)->previewAccounts(),
-                'roles' => LocalAccounts::ROLES,
+                'accounts' => app()->environment('local') ? $samples->previewAccounts() : [],
+                'roles' => DatabaseAccounts::ROLES,
                 'register' => $request->query('mode') === 'register',
                 'error' => $request->session()->get('workspace_error'),
             ];
@@ -77,7 +75,7 @@ final class WorkspaceController
                     $fail('The password contains an unsupported character.');
                 }
             }],
-            'role' => ['required', Rule::in(array_keys(LocalAccounts::ROLES))],
+            'role' => ['required', Rule::in(array_keys(DatabaseAccounts::ROLES))],
         ]);
         if ($validator->fails()) {
             return redirect('/workspace?mode=register', 303)->with('workspace_error', $validator->errors()->first());
@@ -85,7 +83,7 @@ final class WorkspaceController
 
         $account = $this->accounts->register($validator->validated());
         if (!$account) {
-            return redirect('/workspace?mode=register', 303)->with('workspace_error', 'This email already has a local account.');
+            return redirect('/workspace?mode=register', 303)->with('workspace_error', 'This email already has an account.');
         }
 
         return $this->startSession($request, 'workspace_account', $account['id']);
@@ -95,7 +93,7 @@ final class WorkspaceController
     {
         abort_unless(app()->environment('local'), 404);
         $id = $request->input('account');
-        abort_unless(is_string($id) && $this->repository->findAccount($id), 422);
+        abort_unless(is_string($id) && app(SampleWorkspaceRepository::class)->findAccount($id), 422);
         return $this->startSession($request, 'workspace_sample', $id);
     }
 
@@ -103,14 +101,19 @@ final class WorkspaceController
     {
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        $request->session()->put($key, $id);
+        \Illuminate\Support\Facades\Auth::logout();
+        if ($key === 'workspace_account') {
+            \Illuminate\Support\Facades\Auth::loginUsingId($id);
+        } else {
+            $request->session()->put($key, $id);
+        }
 
         return redirect('/workspace', 303);
     }
 
     public function signOut(Request $request)
     {
-        abort_unless(app()->environment('local'), 404);
+        \Illuminate\Support\Facades\Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

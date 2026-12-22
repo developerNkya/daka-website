@@ -1,0 +1,74 @@
+const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? ''
+export const databaseEnabled = () => Boolean(document.querySelector('meta[name="daka-workspace"]'))
+
+export function databaseEnquiry(dialogue, subject = 'General enquiry', listingId = '') {
+  dialogue.innerHTML = '<div class="dialog-header"><h2 id="enquiry-title">Send an enquiry</h2><button type="button" class="close-dialog" aria-label="Close">×</button></div><div class="dialog-body"><form id="database-enquiry">' +
+    [['name','Name','text',100],['email','Email','email',254],['phone','Phone (optional)','tel',30],['subject','Subject','text',160]].map(([name,label,type,max]) => '<div class="field"><label for="enquiry-'+name+'">'+label+'</label><input id="enquiry-'+name+'" name="'+name+'" type="'+type+'" maxlength="'+max+'" '+(name==='phone'?'':'required')+'></div>').join('') +
+    '<div class="field"><label for="enquiry-message">Message</label><textarea id="enquiry-message" name="message" required maxlength="4000"></textarea></div><div hidden><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div><button type="submit" class="btn btn-primary">Send enquiry</button><p id="enquiry-feedback" role="status"></p></form></div>'
+  dialogue.querySelector('[name="subject"]').value = subject
+  dialogue.querySelector('.close-dialog').onclick = () => dialogue.close()
+  dialogue.querySelector('form').onsubmit = async event => {
+    event.preventDefault()
+    const form = event.currentTarget
+    const button = form.querySelector('button')
+    const feedback = form.querySelector('#enquiry-feedback')
+    const data = new FormData(form)
+    if (listingId) data.set('listing_id', listingId)
+    button.disabled = true
+    try {
+      const response = await fetch('/api/enquiries', { method: 'POST', body: data, headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf() } })
+      const result = await response.json()
+      if (!response.ok) throw Error(Object.values(result.errors ?? {}).flat().join(' ') || result.message || 'Could not send. Please try again.')
+      feedback.textContent = result.message
+      form.querySelectorAll('input,textarea').forEach(field => { field.disabled = true })
+    } catch (failure) {
+      feedback.textContent = failure.message || 'Connection unavailable. Please try again.'
+      button.disabled = false
+    }
+  }
+  dialogue.showModal()
+}
+
+let request
+export async function databaseListings({ query, area, category, type, page = 1, render, onRecords }) {
+  request?.abort()
+  request = new AbortController()
+  const grid = document.getElementById('local-grid')
+  const count = document.getElementById('local-count')
+  if (!grid || !count) return
+  grid.setAttribute('aria-busy', 'true')
+  try {
+    const parameters = new URLSearchParams({ query, area, category, type, page: String(page) })
+    const response = await fetch('/api/listings?' + parameters, { signal: request.signal, headers: { Accept: 'application/json' } })
+    if (!response.ok) throw Error('Could not load listings.')
+    const result = await response.json()
+    if (!document.contains(grid)) return
+    const records = result.data.map(item => ({
+      id: String(item.id), title: item.title, desc: item.description, area: item.location,
+      type: item.type, category: item.category, price: item.price, photo: item.image_path ? '/'+item.image_path : '', published: true,
+    }))
+    onRecords(records)
+    count.textContent = result.total + ' listings found'
+    grid.innerHTML = records.length ? records.map(render).join('') : '<div class="local-empty"><h3>No listings found.</h3><p>Try another filter or sign in to submit a listing.</p></div>'
+    const navigation = document.createElement('div')
+    navigation.className = 'dialog-buttons'
+    navigation.style.gridColumn = '1 / -1'
+    for (const [label, target, disabled] of [['Previous', result.current_page - 1, result.current_page <= 1], ['Next', result.current_page + 1, result.current_page >= result.last_page]]) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'btn btn-outline'
+      button.textContent = label
+      button.disabled = disabled
+      button.onclick = () => databaseListings({ query, area, category, type, page: target, render, onRecords })
+      navigation.append(button)
+    }
+    if (result.last_page > 1) grid.append(navigation)
+  } catch (failure) {
+    if (failure.name !== 'AbortError' && document.contains(grid)) {
+      count.textContent = 'Listings unavailable'
+      grid.innerHTML = '<p role="alert">Could not load listings. Please retry the search.</p>'
+    }
+  } finally {
+    grid.removeAttribute('aria-busy')
+  }
+}
