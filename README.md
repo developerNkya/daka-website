@@ -114,9 +114,9 @@ Build and install Composer dependencies locally before uploading. Keep your exis
 
 1. Create a database and database user in the hosting control panel. Open that database in phpMyAdmin.
 2. For a new empty database, import `database/sql/daka_world_schema.sql`. It creates the schema and Laravel migration history, with no customer data. Do not import this initial schema over an existing populated database.
-3. Set online database credentials and the correct APP_URL in the server `.env`. Use APP_ENV=production, APP_DEBUG=false, and SESSION_SECURE_COOKIE=true on HTTPS. Do not upload a local bootstrap/cache/config.php.
+3. Keep `.env` in `public_html` beside `index.php` and upload it as a hidden file when setting up a new server. Use the online database credentials, correct APP_URL, APP_ENV=production, APP_DEBUG=false, and SESSION_SECURE_COOKIE=true on HTTPS. When updating an existing server, preserve its APP_KEY and online database values; do not overwrite it with the local XAMPP `.env`. Do not upload a local bootstrap/cache/config.php.
 4. Register your own account through the online website. In phpMyAdmin, edit `database/sql/promote_admin.sql` to use that exact registered email, then run it. Sign out and sign in again to see the admin workspace. No password hashes need copying or manual creation.
-5. Ensure PHP can write storage, bootstrap/cache, and public/uploads. Verify public browsing, registration, listing approval and closure, enquiries, and careers through the browser.
+5. Ensure PHP can write storage, bootstrap/cache, and public/uploads. Verify public browsing, registration, listing approval and closure, enquiries, and careers through the browser. Check that `/api/careers` and `/api/listings` return HTTP 200; Apache must route these paths through Laravel rather than forbid the old `api/` source directory.
 
 Future schema changes should remain versioned migrations, with a corresponding upgrade SQL script for hosting without terminal access. The initial SQL export can be regenerated locally after migrations with `php scripts/export-schema.php`.
 

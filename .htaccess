@@ -2,6 +2,8 @@ DirectoryIndex index.php
 RewriteEngine On
 
 RewriteRule (^|/)\. - [F]
+# Route the public Laravel API before blocking access to the old api/ source directory.
+RewriteRule ^api/(?:careers(?:/[a-z0-9-]+)?|listings|enquiries)/?$ index.php [END,NC]
 RewriteRule ^(?:app|bootstrap|config|resources|routes|storage|vendor|src|shared|scripts|api|supabase|tests|dist|server-dist|node_modules)(?:/|$) - [F,NC]
 RewriteRule ^(?:composer\.(?:json|lock)|package(?:-lock)?\.json|artisan|README\.md)$ - [F,NC]
 
