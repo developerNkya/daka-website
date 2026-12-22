@@ -28,19 +28,29 @@ const RecordContext = createContext<(section: Section, record?: WorkspaceRecord)
 function RecordPanel({ section, limit, title = section.title }: { section: Section; limit?: number; title?: string }) {
   const open = useContext(RecordContext)
   const records = section.records.slice(0, limit)
+  const labels = section.id === 'accounts' ? ['Name', 'Email', 'Role']
+    : section.id === 'careers' ? ['Role', 'Department', 'Location']
+    : section.id === 'enquiries' ? ['Subject', 'Message', 'From']
+    : ['Listing', 'Description', 'Category']
+  const cells = (record: WorkspaceRecord) => section.id === 'careers'
+    ? [record.title, record.fields?.department, record.fields?.location]
+    : section.id === 'accounts' ? [record.title, record.description, record.fields?.role]
+    : section.id === 'enquiries' ? [record.title, record.description, record.fields?.name]
+    : [record.title, record.description, record.fields?.category]
   return <section className="workspace-panel workspace-record-panel" aria-label={section.title}>
     <div className="workspace-panel-heading">
       <div className="workspace-record-heading"><span className="workspace-icon"><SectionIcon id={section.id} /></span><h2>{title}</h2></div>
       {limit && <a href={`#${section.id}`}>View all <ArrowRight size={16} aria-hidden="true" /></a>}
     </div>
-    {records.length ? <table className="workspace-table">
-      <thead><tr><th scope="col">Record</th><th scope="col">Status</th></tr></thead>
-      <tbody>{records.map(record => <tr key={record.title}>
-        <td><div className="workspace-record"><span className="workspace-icon"><SectionIcon id={section.id} /></span>
-          <div><button className="workspace-record-link" onClick={() => open(section, record)}>{record.title}</button><p>{record.description}</p></div></div></td>
+    {records.length ? <div className="workspace-table-scroll" role="region" aria-label={`${section.title} table`} tabIndex={0}><table className="workspace-table">
+      <thead><tr><th scope="col">No.</th><th scope="col">{labels[0]}</th><th scope="col">{labels[1]}</th><th scope="col">{labels[2]}</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+      <tbody>{records.map((record, index) => <tr key={record.id ?? record.title}>
+        <td>{index + 1}</td>
+        {cells(record).map((value, cell) => <td key={cell} className={cell === 1 ? 'workspace-table-description' : undefined}><span className="workspace-cell-truncate" title={value || undefined}>{cell === 0 ? <strong>{value}</strong> : value || '—'}</span></td>)}
         <td><span className={`workspace-status${/pending|awaiting|review|draft/i.test(record.status) ? ' workspace-status--pending' : ''}`}>{record.status}</span></td>
+        <td><button className="workspace-record-link" onClick={() => open(section, record)}>View<span className="sr-only"> {record.title}</span></button></td>
       </tr>)}</tbody>
-    </table> : <p>No records yet.</p>}
+    </table></div> : <p>No records yet.</p>}
   </section>
 }
 

@@ -43561,7 +43561,7 @@ function createLucideIcon(iconDataOrName, iconNode = [], aliases = []) {
 	return Component;
 }
 // node_modules/lucide-react/dist/esm/icons/arrow-down.mjs
-var __iconData$4 = {
+var __iconData$5 = {
 	name: "arrow-down",
 	size: 24,
 	node: [["path", {
@@ -43572,10 +43572,10 @@ var __iconData$4 = {
 		key: "1idqje"
 	}]]
 };
-__iconData$4.node;
-var ArrowDown = createLucideIcon(__iconData$4);
+__iconData$5.node;
+var ArrowDown = createLucideIcon(__iconData$5);
 // node_modules/lucide-react/dist/esm/icons/arrow-right.mjs
-var __iconData$3 = {
+var __iconData$4 = {
 	name: "arrow-right",
 	size: 24,
 	node: [["path", {
@@ -43586,10 +43586,10 @@ var __iconData$3 = {
 		key: "xquz4c"
 	}]]
 };
-__iconData$3.node;
-var ArrowRight = createLucideIcon(__iconData$3);
+__iconData$4.node;
+var ArrowRight = createLucideIcon(__iconData$4);
 // node_modules/lucide-react/dist/esm/icons/arrow-up-right.mjs
-var __iconData$2 = {
+var __iconData$3 = {
 	name: "arrow-up-right",
 	size: 24,
 	node: [["path", {
@@ -43600,8 +43600,49 @@ var __iconData$2 = {
 		key: "1vkiza"
 	}]]
 };
+__iconData$3.node;
+var ArrowUpRight = createLucideIcon(__iconData$3);
+// node_modules/lucide-react/dist/esm/icons/layout-dashboard.mjs
+var __iconData$2 = {
+	name: "layout-dashboard",
+	size: 24,
+	node: [
+		["rect", {
+			width: "7",
+			height: "9",
+			x: "3",
+			y: "3",
+			rx: "1",
+			key: "10lvy0"
+		}],
+		["rect", {
+			width: "7",
+			height: "5",
+			x: "14",
+			y: "3",
+			rx: "1",
+			key: "16une8"
+		}],
+		["rect", {
+			width: "7",
+			height: "9",
+			x: "14",
+			y: "12",
+			rx: "1",
+			key: "1hutg5"
+		}],
+		["rect", {
+			width: "7",
+			height: "5",
+			x: "3",
+			y: "16",
+			rx: "1",
+			key: "ldoo1y"
+		}]
+	]
+};
 __iconData$2.node;
-var ArrowUpRight = createLucideIcon(__iconData$2);
+var LayoutDashboard = createLucideIcon(__iconData$2);
 // node_modules/lucide-react/dist/esm/icons/menu.mjs
 var __iconData$1 = {
 	name: "menu",
@@ -43698,6 +43739,8 @@ function Logo({ inverse = false }) {
 	});
 }
 function NavLinks({ onNavigate }) {
+	const [signedIn, setSignedIn] = import_react.useState(false);
+	import_react.useEffect(() => setSignedIn(Boolean(document.querySelector("meta[name=\"daka-auth\"]"))), []);
 	return /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [nav.map(({ href, label }) => /* @__PURE__ */ import_jsx_runtime.jsx(import_dist.NavLink, {
 		to: href,
 		end: href === "/",
@@ -43707,7 +43750,10 @@ function NavLinks({ onNavigate }) {
 	}, href)), /* @__PURE__ */ import_jsx_runtime.jsx("a", {
 		href: "/workspace",
 		onClick: onNavigate,
-		children: "Sign in"
+		children: signedIn ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(LayoutDashboard, {
+			size: 17,
+			"aria-hidden": "true"
+		}), " Dashboard"] }) : "Sign in"
 	})] });
 }
 function MobileMenu() {

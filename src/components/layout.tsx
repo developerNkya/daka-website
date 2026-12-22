@@ -1,5 +1,5 @@
 import { AnimatePresence, m } from 'framer-motion'
-import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { ArrowUpRight, LayoutDashboard, Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
@@ -12,7 +12,9 @@ export function Logo({ inverse = false }: { inverse?: boolean }) {
 }
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
-  return <>{nav.map(({ href, label }) => <NavLink key={href} to={href} end={href === '/'} reloadDocument={href === '/' || href === '/about'} onClick={onNavigate}>{label}</NavLink>)}<a href="/workspace" onClick={onNavigate}>Sign in</a></>
+  const [signedIn, setSignedIn] = useState(false)
+  useEffect(() => setSignedIn(Boolean(document.querySelector('meta[name="daka-auth"]'))), [])
+  return <>{nav.map(({ href, label }) => <NavLink key={href} to={href} end={href === '/'} reloadDocument={href === '/' || href === '/about'} onClick={onNavigate}>{label}</NavLink>)}<a href="/workspace" onClick={onNavigate}>{signedIn ? <><LayoutDashboard size={17} aria-hidden="true" /> Dashboard</> : 'Sign in'}</a></>
 }
 
 function MobileMenu() {

@@ -22,7 +22,8 @@ final class Website
 
         $html = $this->read($found ? "{$name}.html" : '404.html');
         if ($found) {
-            $html = str_replace('</head>', '<meta name="daka-workspace" content="enabled"><meta name="csrf-token" content="'.csrf_token().'"></head>', $html);
+            $authMeta = auth()->check() ? '<meta name="daka-auth" content="signed-in">' : '';
+            $html = str_replace('</head>', '<meta name="daka-workspace" content="enabled">'.$authMeta.'<meta name="csrf-token" content="'.csrf_token().'"></head>', $html);
         }
 
         return response($html, $found ? 200 : 404,
@@ -49,10 +50,14 @@ final class Website
         $data = json_encode(['initialPath' => "/careers/{$slug}", 'initialCareer' => $job],
             JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
 
-        return response(strtr($this->read('career-template.html'), [
+        $html = strtr($this->read('career-template.html'), [
             '<!--app-head-->' => $head,
             '<!--app-data-->' => '<script id="daka-data" type="application/json">'.$data.'</script>',
-        ]), $status, ['Cache-Control' => 'no-store']);
+        ]);
+        if (auth()->check()) {
+            $html = str_replace('</head>', '<meta name="daka-auth" content="signed-in"></head>', $html);
+        }
+        return response($html, $status, ['Cache-Control' => 'no-store']);
     }
 
     public function sitemap(): Response

@@ -160,7 +160,7 @@ function renderHeader(){
    <button type="button" class="btn btn-primary mobile-only" data-enquiry="General">${generalLabel()}</button>
   </nav>
   <div class="nav-actions"><button class="lang" type="button" id="lang-toggle" aria-label="${t("Switch to Kiswahili","Badili kwenda Kiingereza")}"><${language==="en"?"strong":"span"}>EN</${language==="en"?"strong":"span"}><span>/</span><${language==="sw"?"strong":"span"}>SW</${language==="sw"?"strong":"span"}></button>
-   ${workspaceEnabled ? `<a href="/workspace" class="btn btn-primary btn-sm workspace-header-link">${t("Sign in","Ingia")}</a>` : enqBtn(generalLabel(),"General","btn-primary btn-sm")}
+   ${workspaceEnabled ? `<a href="/workspace" class="btn btn-primary btn-sm workspace-header-link">${document.querySelector('meta[name="daka-auth"]') ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>${t("Dashboard","Dashibodi")}` : t("Sign in","Ingia")}</a>` : enqBtn(generalLabel(),"General","btn-primary btn-sm")}
    <button id="mobile-toggle" aria-controls="navigation" aria-expanded="false" aria-label="${t("Open menu","Fungua menyu")}" class="mobile-toggle" type="button"><i></i><i></i><i></i></button>
   </div>
  </div>`;

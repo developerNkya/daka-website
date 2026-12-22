@@ -52,9 +52,12 @@ function CareerForm({ record, csrf }: { record?: WorkspaceRecord; csrf: string }
     </select></label>
     <label>Short description<textarea name="short_description" defaultValue={fields.short_description ?? ''} required maxLength={400} /></label>
     <label>Full description<textarea name="description" defaultValue={record?.description} required maxLength={12000} rows={5} /></label>
-    {['responsibilities', 'qualifications', 'requirements', 'application_instructions'].map(field => <label key={field}>
-      {field.replaceAll('_', ' ')} (optional)<textarea name={field} defaultValue={fields[field] ?? ''} maxLength={12000} />
+    {(['responsibilities', 'qualifications', 'requirements'] as const).map(field => <label key={field}>
+      {field[0].toUpperCase()+field.slice(1)} (optional)
+      <span className="workspace-field-hint">Enter one item per line. Each line appears as a separate bullet on the vacancy page.</span>
+      <textarea name={field} defaultValue={fields[field] ?? ''} maxLength={12000} rows={5} placeholder={'First '+field.slice(0, -1)+'\nSecond '+field.slice(0, -1)} />
     </label>)}
+    <label>Application instructions (optional)<textarea name="application_instructions" defaultValue={fields.application_instructions ?? ''} maxLength={12000} rows={4} /></label>
     <label>Application URL (HTTPS, optional)<input name="application_url" type="url" defaultValue={fields.application_url ?? ''} maxLength={2048} /></label>
     <label>Closing date (optional)<input name="application_deadline" type="date" defaultValue={fields.application_deadline ?? ''} /></label>
     <label>Status<select name="status" defaultValue={record?.status ?? 'draft'}>
@@ -67,13 +70,26 @@ export function RecordActions({ section, record, admin, csrf, account }: {
   section: string; record?: WorkspaceRecord; admin: boolean; csrf: string
   account: { name: string; email?: string }
 }) {
+  const [editingCareer, setEditingCareer] = useState(!record)
   const fields = record?.fields ?? {}
   const listing = section === 'my-listings' || section === 'listings'
+  const career = section === 'careers' && admin
+  const detailFields = Object.entries(fields).filter(([key, value]) => value !== null && value !== '' && (!career || !['responsibilities', 'qualifications', 'requirements', 'application_instructions', 'short_description'].includes(key)))
   return <>
-    {record && <div className="workspace-detail">
+    {career && record && <div className="workspace-view-toggle" role="group" aria-label="Career mode">
+      <button type="button" className={!editingCareer ? 'is-active' : ''} aria-pressed={!editingCareer} onClick={() => setEditingCareer(false)}>View</button>
+      <button type="button" className={editingCareer ? 'is-active' : ''} aria-pressed={editingCareer} onClick={() => setEditingCareer(true)}>Edit</button>
+    </div>}
+    {record && (!career || !editingCareer) && <div className="workspace-detail">
       {record.image && <img src={record.image} alt={record.title} />}
-      <p>{record.description}</p>
-      <dl>{Object.entries(fields).filter(([, value]) => value !== null && value !== '').map(([key, value]) => <div key={key}>
+      {career && fields.short_description && <p className="workspace-career-summary">{fields.short_description}</p>}
+      <section className="workspace-detail-section"><h3>{career ? 'About the role' : 'Description'}</h3><p>{record.description}</p></section>
+      {career && (['responsibilities', 'qualifications', 'requirements'] as const).map(key => fields[key] && <section className="workspace-detail-section" key={key}>
+        <h3>{key[0].toUpperCase()+key.slice(1)}</h3>
+        <ul>{fields[key].split(/\r?\n/).map(line => line.trim().replace(/^[-•]\s*/, '')).filter(Boolean).map((line, index) => <li key={index}>{line}</li>)}</ul>
+      </section>)}
+      {career && fields.application_instructions && <section className="workspace-detail-section"><h3>How to apply</h3><p>{fields.application_instructions}</p></section>}
+      <dl className="workspace-detail-meta">{detailFields.map(([key, value]) => <div key={key}>
         <dt>{key.replaceAll('_', ' ')}</dt><dd>{value}</dd>
       </div>)}</dl>
     </div>}
@@ -83,7 +99,7 @@ export function RecordActions({ section, record, admin, csrf, account }: {
         <p>Close a sold or unavailable listing to remove it from public results.</p>
       </SaveForm>
     </details>}
-    {section === 'careers' && admin ? <CareerForm record={record} csrf={csrf} /> : listing && !admin ? <SaveForm key={record?.id ?? 'new'} action={`/workspace/listings${record ? '/'+record.id : ''}`} csrf={csrf}>
+    {career && editingCareer ? <CareerForm record={record} csrf={csrf} /> : listing && !admin ? <SaveForm key={record?.id ?? 'new'} action={`/workspace/listings${record ? '/'+record.id : ''}`} csrf={csrf}>
       <label>Title<input name="title" defaultValue={record?.title} required maxLength={160} /></label>
       <label>Description<textarea name="description" defaultValue={record?.description} required maxLength={4000} rows={4} /></label>
       <div className="workspace-form-pair">
@@ -110,7 +126,7 @@ export function RecordActions({ section, record, admin, csrf, account }: {
       <label>Name<input name="name" defaultValue={account.name} required maxLength={100} /></label>
       <label>Email<input name="email" type="email" defaultValue={account.email} required maxLength={254} /></label>
       <label>Phone (optional)<input name="phone" maxLength={30} /></label>
-      <label>Subject<input name="subject" required maxLength={160} /></label>
+      <label>Subject<select name="subject" required defaultValue=""><option value="" disabled>Select a subject</option>{['General Enquiries', 'Business Partnerships', 'Financial Hub', 'Careers', 'Technology Solutions', 'Procurement & Supply Chains', 'International Trade', 'Bond Opportunities', 'Marketplace Listing'].map(subject => <option key={subject} value={subject}>{subject}</option>)}</select></label>
       <label>Message<textarea name="message" required maxLength={4000} rows={5} /></label>
     </SaveForm>
     : section === 'enquiries' && admin && record ? <SaveForm action={`/workspace/reply/${record.id}`} csrf={csrf}>
