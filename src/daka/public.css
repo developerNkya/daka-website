@@ -228,6 +228,7 @@ dialog::backdrop{background:#031727a6;backdrop-filter:blur(5px)}
 .field{margin-bottom:16px}
 .field label{display:block;font-weight:700;font-size:.86rem;color:#275041;margin-bottom:6px}
 .field input,.field select,.field textarea{width:100%;padding:12px 13px;border:1px solid #bfcec4;border-radius:7px;background:white;color:var(--navy);font-size:.95rem;outline-offset:2px}
+.field :is(input,textarea)::placeholder{color:#8899a3;opacity:1}
 .field textarea{resize:vertical;min-height:100px}
 .dialog-body .notice{margin-top:0;margin-bottom:20px}
 .dialog-buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}

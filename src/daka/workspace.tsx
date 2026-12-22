@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Building2, Eye, EyeOff, FileText, Home, Layers, LockKeyhole, Mail, Menu, Search, UserRound, X } from 'lucide-react'
 import { createRoot } from 'react-dom/client'
 import { SaveForm, RecordActions, type WorkspaceRecord } from './workspace-actions'
+import { showToast } from './toast'
+import homepageLogo from './assets/logo.png'
 import './public.css'
 import './workspace.css'
 
@@ -66,6 +68,7 @@ function Dashboard({ account, sections, csrf }: { account: Account; sections: Se
     sessionStorage.removeItem('daka-workspace-message')
     return message
   })
+  useEffect(() => { if (notice) showToast(notice) }, [notice])
   const open = (section: Section, record?: WorkspaceRecord) => {
     setDetail({ section, record })
     detailDialog.current?.showModal()
@@ -141,7 +144,6 @@ function Dashboard({ account, sections, csrf }: { account: Account; sections: Se
       </div>
     </dialog>
     <main className="workspace-main">
-      {notice && <p className="workspace-notice" role="status">{notice}</p>}
       <header className="workspace-heading"><h1>{term ? 'Search results' : title}</h1>
         <p>{term ? `Results for “${query.trim()}”` : !section && !profile ? (account.role === 'Administrator' ? 'Manage accounts, listings, and enquiries.' : customerDescription) : account.organisation || account.name}</p>
       </header>
@@ -180,11 +182,11 @@ function Dashboard({ account, sections, csrf }: { account: Account; sections: Se
 function AccountEntry({ roles, register, error, csrf }: Extract<Preview, { roles: Record<string, string> }>) {
   const [visible, setVisible] = useState(false)
   const [business, setBusiness] = useState(false)
+  useEffect(() => { if (error) showToast(error, 'error') }, [error])
   return <main className={`workspace-access${register ? ' workspace-access--register' : ''}`}>
     <div className="workspace-intro">
       <img className="workspace-auth-photo" src={register ? '/media/collaboration.webp' : '/media/dar-skyline-hd.jpg'} alt="" fetchPriority="high" />
-      <a className="workspace-auth-brand" href="/"><img src="/media/logo-white.png" alt="DaKa World" /></a>
-      <p className="workspace-intro-title">{register ? <>Connect. Discover. <em>Grow.</em></> : <>DaKa Fursa.<br /><em>Catch Opportunities.</em></>}</p>
+      <a className="workspace-auth-brand" href="/"><img src={homepageLogo} alt="DaKa World" width="900" height="140" /></a>
     </div>
     <div className="workspace-auth">
       <a className="workspace-auth-back" href="/"><ArrowLeft size={17} aria-hidden="true" /> Back to website</a>

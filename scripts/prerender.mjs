@@ -10,7 +10,8 @@ function stylesheet(prefix) {
   return `<link rel="stylesheet" href="/assets/${filename}">`
 }
 const legacyStyles = stylesheet('wght-') + stylesheet('main-')
-const publicStyles = stylesheet('public-')
+const publicStyles = assets.some((name) => name.startsWith('public-') && name.endsWith('.css'))
+  ? stylesheet('public-') : stylesheet('logo-')
 const withStyles = (html, links) => html.replace('</head>', `${links}</head>`)
 const publicPages = new Map([
   ['/', 'DaKa Fursa. Catch Opportunities.'],

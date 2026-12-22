@@ -1,11 +1,13 @@
+import { showToast } from './toast'
+
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? ''
 export const databaseEnabled = () => Boolean(document.querySelector('meta[name="daka-workspace"]'))
 
 export function databaseEnquiry(dialogue, subject = 'General enquiry', listingId = '') {
   dialogue.innerHTML = '<div class="dialog-header"><h2 id="enquiry-title">Send an enquiry</h2><button type="button" class="close-dialog" aria-label="Close">×</button></div><div class="dialog-body"><form id="database-enquiry">' +
-    [['name','Name','text',100],['email','Email','email',254],['phone','Phone (optional)','tel',30]].map(([name,label,type,max]) => '<div class="field"><label for="enquiry-'+name+'">'+label+'</label><input id="enquiry-'+name+'" name="'+name+'" type="'+type+'" maxlength="'+max+'" '+(name==='phone'?'':'required')+'></div>').join('') +
+    [['name','Name','text',100,'e.g. Amina Mwakasanga'],['email','Email','email',254,'e.g. amina@example.com'],['phone','Phone (optional)','tel',30,'e.g. +255 700 000 000']].map(([name,label,type,max,placeholder]) => '<div class="field"><label for="enquiry-'+name+'">'+label+'</label><input id="enquiry-'+name+'" name="'+name+'" type="'+type+'" maxlength="'+max+'" placeholder="'+placeholder+'" '+(name==='phone'?'':'required')+'></div>').join('') +
     '<div class="field"><label for="enquiry-subject">Subject</label><select id="enquiry-subject" name="subject" required><option value="">Select a subject</option></select></div>' +
-    '<div class="field"><label for="enquiry-message">Message</label><textarea id="enquiry-message" name="message" required maxlength="4000"></textarea></div><div hidden><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div><button type="submit" class="btn btn-primary">Send enquiry</button><p id="enquiry-feedback" role="status"></p></form></div>'
+    '<div class="field"><label for="enquiry-message">Message</label><textarea id="enquiry-message" name="message" required maxlength="4000" placeholder="Briefly describe what you need and where you are based."></textarea></div><div hidden><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div><button type="submit" class="btn btn-primary">Send enquiry</button><p id="enquiry-feedback" role="status"></p></form></div>'
   const subjectSelect = dialogue.querySelector('[name="subject"]')
   const subjects = ['General enquiry', 'Business Partnerships', 'Financial Hub', 'Careers', 'Technology Solutions', 'Procurement & Supply Chains', 'International Trade', 'Bond Opportunities', 'Marketplace Listing']
   if (subject && !subjects.includes(subject)) subjects.push(subject)
@@ -25,9 +27,11 @@ export function databaseEnquiry(dialogue, subject = 'General enquiry', listingId
       const result = await response.json()
       if (!response.ok) throw Error(Object.values(result.errors ?? {}).flat().join(' ') || result.message || 'Could not send. Please try again.')
       feedback.textContent = result.message
+      showToast(result.message || 'Enquiry sent successfully.')
       form.querySelectorAll('input,select,textarea').forEach(field => { field.disabled = true })
     } catch (failure) {
       feedback.textContent = failure.message || 'Connection unavailable. Please try again.'
+      showToast(feedback.textContent, 'error')
       button.disabled = false
     }
   }

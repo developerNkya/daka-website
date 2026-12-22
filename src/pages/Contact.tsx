@@ -8,18 +8,20 @@ import type { ContactInput, ContactValues } from '../../shared/contact'
 import { Banner, Button, Hero, SectionTitle, enquiryLink } from '../components/ui'
 import { photos } from '../config/media'
 import { site } from '../config/site'
+import { showToast } from '../daka/toast'
 
 const defaults: ContactInput = { full_name: '', email: '', phone: '', subject: '', message: '', consent: false, website: '' }
 
 const fields = [
-  { name: 'full_name', label: 'Full name', type: 'text', autoComplete: 'name', placeholder: 'Enter your full name', maxLength: 100 },
-  { name: 'email', label: 'Email address', type: 'email', autoComplete: 'email', placeholder: 'Enter your email address', maxLength: 254 },
-  { name: 'phone', label: 'Phone number', type: 'tel', autoComplete: 'tel', placeholder: 'Enter your phone number', maxLength: 30 },
+  { name: 'full_name', label: 'Full name', type: 'text', autoComplete: 'name', placeholder: 'e.g. Amina Mwakasanga', maxLength: 100 },
+  { name: 'email', label: 'Email address', type: 'email', autoComplete: 'email', placeholder: 'e.g. amina@example.com', maxLength: 254 },
+  { name: 'phone', label: 'Phone number', type: 'tel', autoComplete: 'tel', placeholder: 'e.g. +255 700 000 000', maxLength: 30 },
 ] as const
 
 function ContactForm() {
   const location = useLocation()
   const [feedback, setFeedback] = useState<{ success: boolean; text: string }>()
+  useEffect(() => { if (feedback) showToast(feedback.text, feedback.success ? 'success' : 'error') }, [feedback])
   const { register, handleSubmit, setValue, getValues, reset, formState: { errors, isSubmitting } } = useForm<ContactInput, unknown, ContactValues>({
     resolver: zodResolver(contactSchema), defaultValues: defaults,
   })
@@ -91,7 +93,6 @@ function ContactForm() {
       <button type="submit" className="button button--primary" disabled={isSubmitting}>
         {isSubmitting ? <><span className="spinner" /> Sending message…</> : <>Send message <ArrowRight size={18} aria-hidden="true" /></>}
       </button>
-      {feedback && <p role={feedback.success ? 'status' : 'alert'} className={feedback.success ? 'success-message' : 'field-error'}>{feedback.text}</p>}
     </form>
   </section>
 }

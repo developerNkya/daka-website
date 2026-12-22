@@ -1,4 +1,5 @@
 import { useState, type ReactNode, type FormEvent } from 'react'
+import { showToast } from './toast'
 
 export type WorkspaceRecord = {
   id?: string
@@ -29,7 +30,9 @@ export function SaveForm({ action, csrf, children, buttonLabel = 'Save' }: { act
       try { sessionStorage.setItem('daka-workspace-message', result.message) } catch { /* Saving succeeded even when browser storage is disabled. */ }
       location.reload()
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Connection unavailable. Please try again.')
+      const message = failure instanceof Error ? failure.message : 'Connection unavailable. Please try again.'
+      setError(message)
+      showToast(message, 'error')
       setBusy(false)
     }
   }
@@ -43,21 +46,21 @@ export function SaveForm({ action, csrf, children, buttonLabel = 'Save' }: { act
 function CareerForm({ record, csrf }: { record?: WorkspaceRecord; csrf: string }) {
   const fields = record?.fields ?? {}
   return <SaveForm action={'/workspace/careers'+(record ? '/'+record.id : '')} csrf={csrf}>
-    <label>Title<input name="title" defaultValue={record?.title} required maxLength={160} /></label>
+    <label>Title<input name="title" defaultValue={record?.title} required maxLength={160} placeholder="e.g. Operations Coordinator" /></label>
     <label>URL slug<input name="slug" defaultValue={fields.slug ?? ''} required maxLength={100} pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="operations-coordinator" /></label>
-    <label>Department<input name="department" defaultValue={fields.department ?? ''} required maxLength={160} /></label>
-    <label>Location<input name="location" defaultValue={fields.location ?? ''} required maxLength={160} /></label>
+    <label>Department<input name="department" defaultValue={fields.department ?? ''} required maxLength={160} placeholder="e.g. Operations" /></label>
+    <label>Location<input name="location" defaultValue={fields.location ?? ''} required maxLength={160} placeholder="e.g. Dar es Salaam" /></label>
     <label>Employment type<select name="employment_type" defaultValue={fields.employment_type ?? 'Full-time'}>
       {['Full-time', 'Part-time', 'Contract', 'Internship', 'Temporary', 'Volunteer'].map(value => <option key={value}>{value}</option>)}
     </select></label>
-    <label>Short description<textarea name="short_description" defaultValue={fields.short_description ?? ''} required maxLength={400} /></label>
-    <label>Full description<textarea name="description" defaultValue={record?.description} required maxLength={12000} rows={5} /></label>
+    <label>Short description<textarea name="short_description" defaultValue={fields.short_description ?? ''} required maxLength={400} placeholder="A short summary of the role." /></label>
+    <label>Full description<textarea name="description" defaultValue={record?.description} required maxLength={12000} rows={5} placeholder="Describe the role and its purpose." /></label>
     {(['responsibilities', 'qualifications', 'requirements'] as const).map(field => <label key={field}>
       {field[0].toUpperCase()+field.slice(1)} (optional)
       <span className="workspace-field-hint">Enter one item per line. Each line appears as a separate bullet on the vacancy page.</span>
       <textarea name={field} defaultValue={fields[field] ?? ''} maxLength={12000} rows={5} placeholder={'First '+field.slice(0, -1)+'\nSecond '+field.slice(0, -1)} />
     </label>)}
-    <label>Application instructions (optional)<textarea name="application_instructions" defaultValue={fields.application_instructions ?? ''} maxLength={12000} rows={4} /></label>
+    <label>Application instructions (optional)<textarea name="application_instructions" defaultValue={fields.application_instructions ?? ''} maxLength={12000} rows={4} placeholder="Explain how candidates should apply." /></label>
     <label>Application URL (HTTPS, optional)<input name="application_url" type="url" defaultValue={fields.application_url ?? ''} maxLength={2048} /></label>
     <label>Closing date (optional)<input name="application_deadline" type="date" defaultValue={fields.application_deadline ?? ''} /></label>
     <label>Status<select name="status" defaultValue={record?.status ?? 'draft'}>
@@ -100,8 +103,8 @@ export function RecordActions({ section, record, admin, csrf, account }: {
       </SaveForm>
     </details>}
     {career && editingCareer ? <CareerForm record={record} csrf={csrf} /> : listing && !admin ? <SaveForm key={record?.id ?? 'new'} action={`/workspace/listings${record ? '/'+record.id : ''}`} csrf={csrf}>
-      <label>Title<input name="title" defaultValue={record?.title} required maxLength={160} /></label>
-      <label>Description<textarea name="description" defaultValue={record?.description} required maxLength={4000} rows={4} /></label>
+      <label>Title<input name="title" defaultValue={record?.title} required maxLength={160} placeholder="e.g. Office desk" /></label>
+      <label>Description<textarea name="description" defaultValue={record?.description} required maxLength={4000} rows={4} placeholder="Describe the item or service." /></label>
       <div className="workspace-form-pair">
         <label>Category<select name="category" defaultValue={fields.category ?? 'other'}>
           {['property', 'livestock', 'fashion', 'home', 'electronics', 'transport', 'services', 'other'].map(value => <option key={value}>{value}</option>)}
@@ -110,7 +113,7 @@ export function RecordActions({ section, record, admin, csrf, account }: {
           {['sale', 'rent', 'wanted', 'service'].map(value => <option key={value}>{value}</option>)}
         </select></label>
       </div>
-      <label>Location<input name="location" defaultValue={fields.location ?? ''} required maxLength={160} /></label>
+      <label>Location<input name="location" defaultValue={fields.location ?? ''} required maxLength={160} placeholder="e.g. Kinondoni, Dar es Salaam" /></label>
       <label>Price in TSh (optional)<input name="price" type="number" min="0" step="0.01" max="9999999999.99" defaultValue={fields.price ?? ''} /></label>
       <label>Photo (optional, JPG, PNG or WebP, up to 2 MB)<input name="image" type="file" accept="image/jpeg,image/png,image/webp" /></label>
       <p>New listings and edits require admin approval before appearing publicly.</p>
@@ -123,11 +126,11 @@ export function RecordActions({ section, record, admin, csrf, account }: {
       <label>Review note<textarea name="review_note" maxLength={1000} defaultValue={fields.review_note ?? ''} /></label>
     </SaveForm>
     : section === 'enquiries' && !record ? <SaveForm action="/api/enquiries" csrf={csrf}>
-      <label>Name<input name="name" defaultValue={account.name} required maxLength={100} /></label>
-      <label>Email<input name="email" type="email" defaultValue={account.email} required maxLength={254} /></label>
-      <label>Phone (optional)<input name="phone" maxLength={30} /></label>
+      <label>Name<input name="name" defaultValue={account.name} required maxLength={100} placeholder="e.g. Amina Mwakasanga" /></label>
+      <label>Email<input name="email" type="email" defaultValue={account.email} required maxLength={254} placeholder="e.g. amina@example.com" /></label>
+      <label>Phone (optional)<input name="phone" maxLength={30} placeholder="e.g. +255 700 000 000" /></label>
       <label>Subject<select name="subject" required defaultValue=""><option value="" disabled>Select a subject</option>{['General Enquiries', 'Business Partnerships', 'Financial Hub', 'Careers', 'Technology Solutions', 'Procurement & Supply Chains', 'International Trade', 'Bond Opportunities', 'Marketplace Listing'].map(subject => <option key={subject} value={subject}>{subject}</option>)}</select></label>
-      <label>Message<textarea name="message" required maxLength={4000} rows={5} /></label>
+      <label>Message<textarea name="message" required maxLength={4000} rows={5} placeholder="Briefly describe what you need." /></label>
     </SaveForm>
     : section === 'enquiries' && admin && record ? <SaveForm action={`/workspace/reply/${record.id}`} csrf={csrf}>
       <label>Reply<textarea name="admin_reply" required maxLength={4000} rows={5} defaultValue={fields.admin_reply ?? ''} /></label>
